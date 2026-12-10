@@ -82,6 +82,26 @@ class CustomerEvent(Base):
     provenance: Mapped[str] = mapped_column(String(80), nullable=False)
 
 
+class CustomerStreamState(Base):
+    __tablename__ = "customer_stream_state"
+    customer_pk: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), primary_key=True)
+    observation_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    watermark: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class EventOutbox(Base):
+    __tablename__ = "event_outbox"
+    __table_args__ = (Index("ix_event_outbox_pending", "published_at", "created_at"),)
+    event_id: Mapped[str] = mapped_column(ForeignKey("customer_events.id", ondelete="CASCADE"), primary_key=True)
+    partition_key: Mapped[str] = mapped_column(String(197), nullable=False)
+    payload: Mapped[dict] = mapped_column(JSON, nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    last_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(String(250))
+
+
 class ModelArtifact(Base):
     __tablename__ = "model_metadata"
     id: Mapped[str] = mapped_column(String(36), primary_key=True)

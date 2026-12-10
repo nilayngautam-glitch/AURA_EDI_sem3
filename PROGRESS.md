@@ -2,6 +2,16 @@
 
 Updated 2026-12-10. The November notes below retain the historical implementation and verification record.
 
+## Review Task 3 — Kafka ingestion, SQLite ledger and outbox
+
+- Raw Kafka consumer validates the envelope, UUIDv5, partition key, tenant and customer ownership. It commits offsets synchronously after the SQLite transaction or acknowledged DLQ publication. Database or transport failures stop the worker at a retryable position. DLQ records contain reason codes, source offsets, and size and digest metadata.
+- Reused the `CustomerEvent` primary key with SQLite conflict handling. The ledger insert, rolling feature snapshot and outbox row share one transaction. Revision `0003_event_ingestion` adds `customer_stream_state` and `event_outbox`. `python -m alembic upgrade head` and `python -m alembic check` passed on fresh SQLite and a read-only-sourced disposable copy of the existing revision `0002_llm_usage` database.
+- A declared observation start excludes older events from feature aggregation. The customer watermark only moves forward. Imported values stay until stream coverage spans the relevant window. The resulting stream-only snapshot can update 30-day logins and support creations, 90-day payment failures, and whole days since the latest observed login. Unresolved tickets, API error rate and other features retain their existing values. Feature windows advance with event time.
+- **Real Kafka** — Seeded NHPP with five synthetic customers and a 35-day observation window in a disposable SQLite database. All **202** events were delivered and accepted, yielding **202** ledger rows and **202** outbox rows. All **5** customers had a feature change. Kafka acknowledged all **202** relay publications, SQLite marked all published, and the verification consumer matched all **202** validated envelopes and keys. Restarting the raw worker with the same group classified **3** replays as duplicates and sent **1** invalid envelope to the DLQ. The verified replay produced no ledger, feature or outbox changes.
+- **Tests** — With `AURA_TEST_KAFKA=127.0.0.1:19092`, `python -m pytest -q -s -p no:cacheprovider --tb=short` passed **56 tests in 44.45 s**, including the 41 existing tests and the real-broker check. Also covered transaction rollback, DLQ-before-commit ordering, failed publication retry, and repeating a Kafka-acknowledged outbox item after its SQLite publication status failed to commit.
+- Run the worker and relay with the [PowerShell ingestion demo](docs/EVENT_INGESTION.md). The local relay uses a single process and provides at-least-once delivery. Validated consumers must deduplicate stable IDs.
+- **Next task** — Connect the validated Kafka topic to tenant-scoped, repeat-safe LangGraph analysis and preserve the mandatory human approval gate.
+
 ## Review Task 2 — Event contract, NHPP and raw Kafka publication
 
 - Added version 1 Pydantic behavioural events with UTC normalization, a feature-typed payload, and a canonical UUIDv5 based on tenant, customer, event type, UTC timestamp and sequence. The CLI reads the existing tenant-scoped customer records. The legacy simulator and manual analysis paths are separate.
