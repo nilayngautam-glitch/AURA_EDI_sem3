@@ -2,6 +2,17 @@
 
 Updated 2026-12-10. The November notes below retain the historical implementation and verification record.
 
+## Review Task 4 — Event-triggered LangGraph and human review
+
+- The validated worker checks the message against tenant-owned ledger and outbox rows, then persists one receipt per event ID before committing its Kafka offset. Historical receipts do not schedule analyses. The bounded dispatcher coalesces eligible events by customer, links all trigger IDs atomically with the run, and defers new work while an analysis is running or awaiting review. A restarted dispatcher recovers pre-review work using the same run ID and checkpoint.
+- Uses the latest persisted features and up to 100 actual Kafka ledger events from the batch. Event runs preserve origin and trigger IDs in their results. The inactive, membership-free worker account cannot approve actions. Existing authenticated review and simulated execution still run through the human approval gate. Manual analysis and the fitted churn-v1 artifacts retain their existing paths.
+- Alembic `0004_validated_event_receipts` adds the receipt table and scheduling index. Upgraded fresh SQLite and a disposable copy of the existing SQLite file to head. `alembic check` found no changes on the fresh database.
+- **Real Kafka full-suite run** — For synthetic customer `CUST_04562`, 29 validated events coalesced into one run. Three duplicates were suppressed and one invalid validated record was rejected. The dispatcher recovered the linked run, used updated features and ledger evidence, and scored **0.8623766303062439 (CRITICAL)** versus **0.8494428396224976** before the events, at threshold **0.38**. Strategy proposed `success_followup`, `billing_assistance`, `priority_support`, `onboarding`, `contract_review` and `retention_discount`.
+- One new event waited while the first review was pending, then started a second analysis after the owner finished reviewing. The owner approved one action and rejected five. Exactly one simulated execution and corresponding audit entry persisted. A second execution request returned the existing execution. Cross-tenant and internal-account approval requests were refused.
+- **Tests** — With `AURA_TEST_KAFKA=127.0.0.1:19092`, `python -m pytest -q -s -p no:cacheprovider --tb=short` passed **59 tests in 52.75 s**, including both real Kafka integrations.
+- See the [PowerShell retention demo](docs/EVENT_ANALYSIS.md). Run one dispatcher on the SQLite prototype with the same application and checkpoint paths as the API.
+- **Next task** — Align MCIA with the report and surface event provenance and review evidence more clearly in the existing Streamlit interface.
+
 ## Review Task 3 — Kafka ingestion, SQLite ledger and outbox
 
 - Raw Kafka consumer validates the envelope, UUIDv5, partition key, tenant and customer ownership. It commits offsets synchronously after the SQLite transaction or acknowledged DLQ publication. Database or transport failures stop the worker at a retryable position. DLQ records contain reason codes, source offsets, and size and digest metadata.

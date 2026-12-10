@@ -33,10 +33,11 @@ class AcknowledgedPublisher:
             raise KafkaException(deliveries[0])
 
 
-def process_message(message, consumer, publish: Callable, session_factory, observation_start, dlq_topic: str) -> Outcome:
+def process_message(message, consumer, publish: Callable, session_factory, observation_start, dlq_topic: str,
+                    *, persist=persist_event) -> Outcome:
     try:
         event = decode_event(message.value(), message.key())
-        outcome = persist_event(session_factory, event, observation_start)
+        outcome = persist(session_factory, event, observation_start)
     except RejectedEvent as exc:
         origin = {"topic": message.topic(), "partition": message.partition(), "offset": message.offset()}
         raw = message.value()
@@ -63,7 +64,8 @@ class ConsumerResult:
 
 
 def run_consumer(bootstrap, group, topic, dlq_topic, session_factory, observation_start,
-                 *, limit=None, idle_timeout=None, offset_reset="latest", should_stop=lambda: False) -> ConsumerResult:
+                 *, limit=None, idle_timeout=None, offset_reset="latest", should_stop=lambda: False,
+                 persist=persist_event) -> ConsumerResult:
     consumer = Consumer({
         "bootstrap.servers": bootstrap, "group.id": group, "enable.auto.commit": False,
         "enable.auto.offset.store": False, "auto.offset.reset": offset_reset,
@@ -71,7 +73,7 @@ def run_consumer(bootstrap, group, topic, dlq_topic, session_factory, observatio
     result = ConsumerResult()
 
     def assigned(_consumer, partitions):
-        logger.info("Raw consumer assigned group=%s topic=%s partitions=%s",
+        logger.info("Event consumer assigned group=%s topic=%s partitions=%s",
                     group, topic, [partition.partition for partition in partitions])
 
     try:
@@ -89,18 +91,19 @@ def run_consumer(bootstrap, group, topic, dlq_topic, session_factory, observatio
             if message.error():
                 raise KafkaException(message.error())
             try:
-                outcome = process_message(message, consumer, publisher.publish, session_factory, observation_start, dlq_topic)
+                outcome = process_message(message, consumer, publisher.publish, session_factory,
+                                          observation_start, dlq_topic, persist=persist)
             except Exception:
-                logger.error("Uncommitted raw record topic=%s partition=%s offset=%s",
+                logger.error("Uncommitted event record topic=%s partition=%s offset=%s",
                              message.topic(), message.partition(), message.offset())
                 raise
             setattr(result, outcome.value, getattr(result, outcome.value) + 1)
-            logger.info("Raw record outcome=%s topic=%s partition=%s offset=%s",
+            logger.info("Event record outcome=%s topic=%s partition=%s offset=%s",
                         outcome.value, message.topic(), message.partition(), message.offset())
             handled += 1
     except Exception as exc:
         result.failed += 1
-        logger.error("Raw worker stopped for retry error_type=%s counts=%s", type(exc).__name__, asdict(result))
+        logger.error("Event worker stopped for retry error_type=%s counts=%s", type(exc).__name__, asdict(result))
     finally:
         consumer.close()
     return result

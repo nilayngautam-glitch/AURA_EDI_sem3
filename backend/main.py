@@ -743,6 +743,9 @@ def _review_recommendation(recommendation_id: str, decision: str, note: str | No
     if row is None: raise HTTPException(404,"Recommendation not found")
     if row.status != "pending_approval": raise HTTPException(409,f"Recommendation status is {row.status}")
     if not row.analysis_run_id: raise HTTPException(409,"Recommendation is not attached to a resumable analysis")
+    run = db.get(AnalysisRun, row.analysis_run_id)
+    if run and (run.result or {}).get("dispatch_pending"):
+        raise HTTPException(409, "Analysis has not reached the human approval checkpoint yet")
     approval = Approval(id=str(uuid4()), tenant_id=context.tenant.id, recommendation_id=row.id,
         reviewer_id=context.user.id, decision=decision, reason=note)
     row.status = "approved" if decision == "approved" else "rejected"

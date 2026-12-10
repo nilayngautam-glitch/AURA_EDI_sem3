@@ -141,6 +141,15 @@ class AnalysisRun(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class ValidatedEventReceipt(Base):
+    __tablename__ = "validated_event_receipts"
+    __table_args__ = (Index("ix_validated_receipts_pending", "analysis_run_id", "eligible", "received_at"),)
+    event_id: Mapped[str] = mapped_column(ForeignKey("customer_events.id", ondelete="CASCADE"), primary_key=True)
+    analysis_run_id: Mapped[str | None] = mapped_column(ForeignKey("analysis_runs.id", ondelete="CASCADE"))
+    eligible: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
 class AgentExecution(Base):
     __tablename__ = "agent_executions"
     __table_args__ = (Index("ix_agent_exec_tenant_run", "tenant_id", "analysis_run_id"),)

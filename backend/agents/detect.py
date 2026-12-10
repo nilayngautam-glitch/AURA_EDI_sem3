@@ -19,8 +19,15 @@ def run_detect(customer_id: str, features: dict, events: list[dict]) -> DetectRe
             signals.append(RiskSignal(signal=description, severity="high" if field in ("payment_failures_90d", "unresolved_tickets") else "medium",
                 supporting_feature=field, observed_value=str(value), evidence_strength="aggregate feature observed",
                 detected_at=datetime.now(timezone.utc).isoformat()))
+    ledger_signals = set()
     for event in events:
-        if event.get("severity") == "high":
+        if event.get("provenance") == "kafka:aura.nhpp":
+            if event["event_type"] in {"payment_failure", "support_ticket_created", "api_error"} and event["event_type"] not in ledger_signals:
+                ledger_signals.add(event["event_type"])
+                signals.append(RiskSignal(signal=f"Ingested NHPP {event['event_type']} event", severity="medium",
+                    supporting_feature=event["indicator"], observed_value=event["timestamp"],
+                    evidence_strength="synthetic event recorded in the Kafka ledger", detected_at=datetime.now(timezone.utc).isoformat()))
+        elif event.get("severity") == "high":
             signals.append(RiskSignal(signal=f"Simulated {event['event_type']} event", severity="medium",
                 supporting_feature=event.get("indicator", "event"), observed_value=event["timestamp"],
                 evidence_strength="simulated event derived from aggregate feature", detected_at=datetime.now(timezone.utc).isoformat()))
