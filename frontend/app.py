@@ -69,6 +69,68 @@ def chart_empty():
     st.caption("No stored records are available for this chart yet.")
 
 
+def event_panel():
+    st.button("Refresh event data")
+    data = get("/api/dashboard/events", quiet=True)
+    if data is None:
+        st.warning("Event metrics are unavailable. Check the AURA API connection and refresh.")
+        return
+    broker = {"reachable": "Reachable", "unreachable": "Unreachable", "unavailable": "Check unavailable"}
+    st.markdown(f"**Kafka broker:** {broker.get(data['broker'], 'Check unavailable')}")
+    st.caption("Worker activity below comes from persisted records. The broker check only tests connectivity.")
+    cards = [
+        ("Accepted streaming events", "accepted_events"), ("Customers affected", "affected_customers"),
+        ("Validated receipts", "validated_receipts"), ("Pending outbox", "outbox_pending"),
+        ("Published outbox", "outbox_published"), ("Customers waiting for analysis", "customers_waiting_for_analysis"),
+        ("Completed event analyses", "completed_event_analyses"), ("Recommendations awaiting review", "pending_recommendations"),
+        ("Stored simulated executions", "simulated_executions"),
+    ]
+    for start in range(0, len(cards), 3):
+        for col, (label, key) in zip(st.columns(3), cards[start:start+3]):
+            col.metric(label, f"{data[key]:,}")
+    left, right = st.columns(2)
+    with left:
+        st.markdown("**Accepted events by type**")
+        show_frame([{"Event type": kind.replace("_", " "), "Count": count}
+                    for kind, count in sorted(data["events_by_type"].items())], empty="No streaming events recorded.")
+    with right:
+        st.markdown("**Latest persisted activity**")
+        show_frame([{"Stage": label, "Last seen (UTC)": data["last_seen"][key] or "No record"}
+                    for label, key in (("Ingestion", "ingestion"), ("Outbox relay", "relay"),
+                                       ("Validated receipt", "validated_worker"), ("Analysis started", "analysis"))])
+
+
+def origin_label(origin):
+    return {"event_driven": "Event-triggered", "manual": "Manual"}.get(origin, "Unrecorded")
+
+
+def mcia_details(rec):
+    data = rec.get("mcia") or {}
+    breakdown = data.get("breakdown")
+    if not breakdown:
+        st.caption("This historical recommendation has a stored MCIA score. A criterion breakdown was not recorded.")
+        st.json(data)
+        return
+    rank = breakdown.get("rank")
+    rank_text = f"Rank {rank} · " if rank is not None else ""
+    st.markdown(f"**{rank_text}MCIA utility {breakdown['utility']:+.4f}**")
+    st.caption("MCIA is a heuristic ranking score. It does not estimate the probability of retention.")
+    labels = {"retention_benefit": "Retention-benefit proxy", "segment_fit": "Customer segment fit",
+              "monetary_cost": "Estimated monetary cost", "turnaround_time": "Estimated turnaround"}
+    show_frame([{"Criterion": labels.get(key, key.title()), "Raw": round(value, 4),
+                 "Normalized": round(breakdown["normalized"][key], 4),
+                 "Weight": f"{breakdown['weights'][key]:.0%}",
+                 "Weighted contribution": f"{breakdown['contributions'][key]:+.4f}"}
+                for key, value in breakdown["criteria"].items()])
+    st.caption(f"Cost units: {breakdown.get('cost_unit', 'Unrecorded')} · Turnaround: {breakdown.get('turnaround_unit', 'Unrecorded')}")
+    evidence = breakdown.get("evidence", [])
+    if evidence:
+        st.markdown("**Supporting customer evidence**")
+        show_frame([{"Feature": item["feature"].replace("_", " "), "Value": str(item["value"]),
+                     "Supporting events": ", ".join(item.get("event_ids", [])) or "—"}
+                    for item in evidence])
+
+
 def login_view():
     st.markdown('<div class="aura-eyebrow">CUSTOMER RETENTION INTELLIGENCE</div>', unsafe_allow_html=True)
     st.title("AURA")
@@ -133,6 +195,10 @@ def overview_page(context, roles):
         cols=st.columns(3)
         for col,(label,value) in zip(cols,metrics[start:start+3]):
             col.metric(label, f"{value:,}" if isinstance(value, (int, float)) else str(value))
+
+    st.markdown("### Event pipeline")
+    live_events = st.toggle("Auto-refresh event data every 15 seconds")
+    st.fragment(run_every=15 if live_events else None)(event_panel)()
 
     labels_data = data.get("dataset_label_summary") or {}
     versions = datasets.get("items", []) if datasets is not None else []
@@ -311,6 +377,11 @@ def agent_view(run):
     records=run.get("agent_executions",[])
     ordered=["Detect","Diagnose","Predict","Strategy","HumanApproval","Execute"]
     st.markdown("#### Workflow progression")
+    st.caption(f"Origin: {origin_label(run.get('origin'))}")
+    triggers = (run.get("result") or {}).get("trigger_event_ids") or []
+    if triggers:
+        with st.expander(f"Triggering Kafka events ({len(triggers)})"):
+            show_frame([{"Event ID": event_id} for event_id in triggers])
     lookup={}
     for item in records:
         base=item["agent"].split(":",1)[0]
@@ -318,9 +389,19 @@ def agent_view(run):
     cols=st.columns(len(ordered))
     for col,name in zip(cols,ordered):
         matching=lookup.get(name,[])
-        state=matching[-1]["status"] if matching else ("awaiting approval" if name=="HumanApproval" and run.get("status")=="pending_approval" else "pending")
-        col.markdown(f"**{name}**")
-        col.caption(state.replace("_"," ").title())
+        state=matching[-1]["status"] if matching else "not_recorded"
+        if name == "Execute" and state == "completed":
+            state = "executed"
+        if name == "HumanApproval" and state == "awaiting_approval":
+            state = "awaiting_review"
+        with col:
+            st.markdown(f"**{'Human review' if name == 'HumanApproval' else name}**")
+            status_badge(state)
+    if run.get("error"):
+        st.error(f"Workflow error: {run['error']}")
+    if run.get("reviews"):
+        st.markdown("**Recorded reviewer decisions**")
+        show_frame(run["reviews"])
     for item in records:
         with st.expander(f"{item['agent']} · {item['status'].replace('_',' ').title()}"):
             st.caption(f"Started: {item.get('started_at','—')} · Completed: {item.get('completed_at') or '—'}")
@@ -335,14 +416,16 @@ def agent_view(run):
 
 
 def customer_profile_page(roles):
-    page_header("Customer profile", "Inspect stored features, prediction history, simulated events, and workflow outcomes.")
+    page_header("Customer profile", "Inspect stored features, predictions, event evidence, and workflow outcomes.")
     selected=st.session_state.get("selected_customer_id","")
     customer_id=st.text_input("Customer ID",value=selected,key="profile_customer_id")
     if not customer_id.strip():
         st.info("Choose a customer from the Customers page or enter a customer ID.")
         return
+    customer_id = customer_id.strip()
+    customer_path = f"/api/customers/{quote(customer_id, safe='')}"
     with st.spinner("Loading customer profile…"):
-        profile=get(f"/api/customers/{quote(customer_id.strip(),safe='')}")
+        profile=get(customer_path)
     if not profile: return
     st.session_state.selected_customer_id=customer_id.strip()
     pred=profile.get("prediction")
@@ -366,33 +449,56 @@ def customer_profile_page(roles):
         # A single display column may contain both numeric and categorical source
         # values; normalize it for Arrow/Streamlit's homogeneous column encoding.
         show_frame([{"Attribute":k,"Value":str(v)} for k,v in attr.items()])
-    events=get(f"/api/customers/{customer_id}/events")
-    if events:
-        st.markdown("#### Event timeline")
-        st.caption(events["provenance"])
-        event_frame=pd.DataFrame(events.get("items",[]))
-        if not event_frame.empty:
-            event_frame["timestamp"]=pd.to_datetime(event_frame["timestamp"],errors="coerce",utc=True)
-            event_frame=event_frame.sort_values("timestamp")
-            event_frame=event_frame[[column for column in ("event_type","timestamp","severity") if column in event_frame]]
-            st.dataframe(event_frame,width="stretch",hide_index=True)
+    with st.expander("Prediction history"):
+        history = get(f"{customer_path}/predictions")
+        if history is not None:
+            predictions = history["items"]
+            if len(predictions) >= 2:
+                change = (predictions[0]["churn_probability"] - predictions[1]["churn_probability"]) * 100
+                st.caption(f"Latest change from the previous stored prediction: {change:+.2f} percentage points.")
+            show_frame([{"Recorded (UTC)": row["timestamp"], "Churn probability": f"{row['churn_probability']:.1%}",
+                         "Risk": row["risk_level"], "Threshold": row["decision_threshold"], "Model": row["model_version"]}
+                        for row in predictions], empty="No stored prediction history.")
+    st.markdown("#### Event timeline")
+    source = st.radio("Event source", ["kafka", "simulated"], horizontal=True,
+                      format_func=lambda item: "Kafka ledger" if item == "kafka" else "Manual simulation")
+    stream = get(f"{customer_path}/events", source="kafka")
+    events = stream if source == "kafka" else get(f"{customer_path}/events", source="simulated")
+    if events is not None:
+        st.caption(f"{events['provenance']} Showing {len(events['items'])} of {events['count']} events, newest first.")
+        show_frame([{"Timestamp (UTC)": row["timestamp"], "Type": row["event_type"],
+                     "Source": row.get("source", "Manual simulation"), "Event ID": row["event_id"],
+                     "Related feature": row.get("indicator") or "—"}
+                    for row in sorted(events["items"], key=lambda item: item["timestamp"], reverse=True)],
+                   empty="No events recorded for this source.")
+    if stream is not None:
+        with st.expander("Streaming feature coverage"):
+            if stream["watermark"]:
+                st.caption(f"Observation started {stream['observation_start']} · watermark {stream['watermark']}.")
+            st.caption("A streaming value requires full event-window coverage. Other attributes retain their imported baseline.")
+            show_frame([{"Feature": key, "Value": str(profile.get(key, "—")),
+                         "Source": "Streaming window" if value == "stream_window" else "Imported baseline"}
+                        for key, value in stream["feature_sources"].items()])
     st.markdown("#### Risk analysis")
     col1,col2=st.columns([1,1])
     with col1:
         if st.button("Run five-agent analysis",type="primary",disabled=not bool(roles.intersection({"ANALYST","APPROVER","OWNER","ADMIN"}))):
             with st.spinner("Running Detect → Diagnose → Predict → Strategy…"):
-                run=post(f"/api/customers/{customer_id}/analyze",timeout=60)
+                run=post(f"{customer_path}/analyze",timeout=60)
             if run:
                 st.session_state.selected_analysis_run=run["run_id"]
-                st.success(f"Workflow paused for review: {run['run_id']}")
+                st.success(f"Manual analysis recorded: {run['status'].replace('_', ' ')}.")
                 st.rerun()
     with col2:
-        runs=get("/api/analysis",limit=100)
-        customer_runs=[row for row in (runs or {}).get("items",[]) if row["customer_id"]==customer_id]
+        runs=get("/api/analysis",limit=100,customer_id=customer_id)
+        customer_runs=(runs or {}).get("items",[])
         run_ids=[row["run_id"] for row in customer_runs]
+        run_labels={row["run_id"]: f"{origin_label(row.get('origin'))} · {row['status'].replace('_', ' ')} · {row['run_id'][:8]}"
+                    for row in customer_runs}
         default=st.session_state.get("selected_analysis_run")
         if run_ids:
-            chosen=st.selectbox("Analysis run",run_ids,index=run_ids.index(default) if default in run_ids else 0)
+            chosen=st.selectbox("Analysis run",run_ids,index=run_ids.index(default) if default in run_ids else 0,
+                                format_func=run_labels.get)
         else: chosen=None; st.caption("No analysis history for this customer yet.")
     if chosen:
         st.session_state.selected_analysis_run=chosen
@@ -417,15 +523,20 @@ def customer_profile_page(roles):
                 if recs:
                     for rec in recs:
                         with st.expander(f"{rec['action_name']} · {rec['status'].replace('_',' ').title()}"):
-                            st.write(rec["rationale"]); st.json({"eligibility":rec["eligibility"],"MCIA":rec["mcia"]})
+                            st.write(rec["rationale"])
+                            st.caption(rec["eligibility"])
+                            mcia_details(rec)
                             st.caption("Rationale source: " + next((x.get("rationale_provenance","deterministic MCIA and eligibility rules") for x in result.get("strategy",[]) if x.get("recommendation_id")==rec["id"]),"recorded rule-based explanation"))
                 else: st.info("No recommendation records for this run.")
             with t3:
-                graph=get(f"/api/customers/{customer_id}/graph")
+                graph_source = "kafka" if run.get("origin") == "event_driven" else "simulated"
+                graph=get(f"{customer_path}/graph",source=graph_source)
                 if graph:
                     fig=graph_figure(graph)
                     if fig: st.plotly_chart(fig,width="stretch")
                     st.caption(graph["provenance"]+" Edges are descriptive, not causal.")
+                    if graph_source == "kafka":
+                        st.caption("Graph shows the latest customer ledger events. The run's trigger IDs are listed above.")
 
 
 def model_page():
@@ -478,19 +589,24 @@ def causal_page():
     data=get("/api/customers",limit=100,offset=0,sort_by="customer_id")
     if not data or not data["items"]: st.info("Import customer data to explore a customer graph."); return
     customer_id=st.selectbox("Customer",[r["customer_id"] for r in data["items"]],key="causal_customer")
+    source=st.radio("Graph evidence", ["kafka", "simulated"], horizontal=True,
+                    format_func=lambda item: "Kafka ledger" if item == "kafka" else "Manual simulation")
+    selection=(st.session_state.tenant["id"], customer_id, source)
     if st.button("Load descriptive graph"):
-        graph=get(f"/api/customers/{customer_id}/graph")
-        if graph: st.session_state.causal_graph=graph
-    graph=st.session_state.get("causal_graph")
+        graph=get(f"/api/customers/{quote(customer_id, safe='')}/graph",source=source)
+        if graph:
+            st.session_state.causal_graph=graph
+            st.session_state.causal_selection=selection
+    graph=st.session_state.get("causal_graph") if st.session_state.get("causal_selection")==selection else None
     if graph:
         fig=graph_figure(graph)
         if fig: st.plotly_chart(fig,width="stretch")
         st.caption(graph["provenance"])
-        st.markdown("**Legend:** blue = customer · teal = simulated event · amber = aggregate-feature indicator")
+        st.markdown("**Legend:** blue = customer · teal = event · amber = related feature")
         left,right=st.columns(2)
         with left: st.markdown("#### Event sequence"); show_frame([n for n in graph["nodes"] if n["kind"]=="event"],empty="No event nodes.")
         with right: st.markdown("#### Relationships"); show_frame(graph["edges"],empty="No graph edges.")
-        st.caption("Edges describe how the simulator linked nodes. They do not establish cause.")
+        st.caption("Edges show descriptive feature links. They do not establish cause.")
 
 
 def actions_page(roles):
@@ -502,10 +618,16 @@ def actions_page(roles):
             st.info("No recommendations are waiting for review.")
         else:
             st.caption(f"{pending['total']} recommendations awaiting an authorized reviewer.")
+            groups = {}
             for rec in pending["items"]:
+                groups.setdefault(rec.get("analysis_run_id") or rec["id"], []).append(rec)
+            review_order = [rec for group in groups.values() for rec in sorted(
+                group, key=lambda item: (item["mcia"].get("breakdown") or {}).get("rank", 999))]
+            for rec in review_order:
                 with st.container(border=True):
                     c1,c2,c3=st.columns([2,1,1])
                     c1.markdown(f"**{rec['action_name']}** · Customer `{rec['customer_id']}`")
+                    c1.caption(f"Origin: {origin_label(rec.get('analysis_origin'))}")
                     c2.metric("MCIA score",f"{rec['mcia']['mcia_score']:.3f}")
                     c3.markdown("Status"); status_badge(rec["status"])
                     st.write(rec["rationale"])
@@ -513,8 +635,10 @@ def actions_page(roles):
                     st.caption(f"Risk {risk_label} · Probability {rec['churn_probability']:.1%}" if rec.get("churn_probability") is not None else f"Risk {risk_label}")
                     st.caption(f"Eligibility: {rec['eligibility']} · Score is relative decision support, not churn probability or ROI.")
                     with st.expander("Review evidence and score"):
+                        mcia_details(rec)
                         detail=get(f"/api/recommendations/{rec['id']}")
-                        st.json({"MCIA":rec["mcia"],"approval":(detail or {}).get("approval"),"execution":(detail or {}).get("execution")})
+                        if detail and (detail.get("approval") or detail.get("execution")):
+                            st.json({"approval":detail.get("approval"),"execution":detail.get("execution")})
                         run=get(f"/api/analysis/{rec['analysis_run_id']}") if rec.get("analysis_run_id") else None
                         if run:
                             result=run.get("result") or {}
@@ -546,6 +670,18 @@ def actions_page(roles):
         if status!="All": params["status"]=status
         recs=get("/api/recommendations",**params)
         show_frame((recs or {}).get("items",[]),empty="No recommendations in this status.")
+        items=(recs or {}).get("items",[])
+        if items:
+            recs_by_id={row["id"]: row for row in items}
+            chosen=st.selectbox("Inspect recorded recommendation", [None, *recs_by_id],
+                format_func=lambda key: f"{recs_by_id[key]['action_name']} · {key[:8]}" if key else "Choose a recommendation")
+            if chosen:
+                stored=get(f"/api/recommendations/{chosen}")
+                if stored:
+                    status_badge(stored["status"])
+                    st.write(stored["rationale"])
+                    mcia_details(stored)
+                    st.json({"approval":stored.get("approval"),"execution":stored.get("execution")})
 
 
 def history_page():
@@ -555,10 +691,13 @@ def history_page():
     with t_runs:
         limit=st.selectbox("Rows per page",[25,50,100,200],key="history_limit")
         page=st.number_input("Page",min_value=1,value=1,key="history_page")
-        runs=get("/api/analysis",limit=limit,offset=(page-1)*limit)
+        origin=st.selectbox("Analysis origin",["All","event_driven","manual"],
+                            format_func=lambda value: origin_label(value) if value != "All" else value)
+        filters={"origin":origin} if origin!="All" else {}
+        runs=get("/api/analysis",limit=limit,offset=(page-1)*limit,**filters)
         run_items=(runs or {}).get("items",[])
         run_view=[{"run_id":row.get("run_id","")[:8],"customer_id":row.get("customer_id"),
-            "status":row.get("status"),"created_at":row.get("created_at")} for row in run_items]
+            "origin":origin_label(row.get("origin")),"status":row.get("status"),"created_at":row.get("created_at")} for row in run_items]
         frame=show_frame(run_view,empty="No analysis runs are stored.")
         if not frame.empty:
             run_id=st.selectbox("Inspect run",[row["run_id"] for row in run_items])
@@ -585,6 +724,7 @@ def history_page():
         recs=get("/api/recommendations",**params)
         recommendation_view=[{"id":row.get("id","")[:8],"customer_id":row.get("customer_id"),
             "action_name":row.get("action_name"),"status":row.get("status"),"risk_level":row.get("risk_level"),
+            "origin":origin_label(row.get("analysis_origin")),
             "churn_probability":round(row["churn_probability"]*100,1) if row.get("churn_probability") is not None else None}
             for row in (recs or {}).get("items",[])]
         show_frame(recommendation_view,empty="No recommendations found.")

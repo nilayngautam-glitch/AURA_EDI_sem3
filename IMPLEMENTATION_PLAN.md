@@ -11,8 +11,8 @@ Updated for the college review on 11 December 2026. See [PROGRESS.md](PROGRESS.m
 | 3 ✓ | Validate events and tenant/customer ownership, write the replay-safe ledger, feature snapshot and outbox, and relay to the validated topic. | Real Kafka verified 202 accepted and validated events, three harmless replays and one DLQ rejection after consumer restart. |
 | 4 ✓ | Connect the validated topic to the existing LangGraph workflow with repeat protection. | Real Kafka events started two sequential analyses. One human approval produced one simulated execution, five rejections produced none, and replay was suppressed. |
 | 5 ✓ | Align MCIA scoring with the report and persist versioned score breakdowns. | Two synthetic held-out customers produce different leading actions under the same default policy. Budget and cooldown filter before scoring, and stored recommendations retain their scores. |
-| 6 | Surface event provenance, analysis status, score breakdowns and reviewed interventions in the existing Streamlit pages. | A reviewer can trace an event to a feature update and recommendation, then approve or reject it. |
-| 7 | Rehearse a small deterministic end-to-end scenario and run the application tests. | Show one accepted event, one replay and one rejected event. Demonstrate approval and simulated execution, rejection and duplicate-execution prevention. |
+| 6 ✓ | Surface event provenance, analysis status, score breakdowns and reviewed interventions in the existing Streamlit pages. | Authenticated AppTests cover persisted Kafka evidence, manual analysis, score breakdown and legacy display, graph evidence, run-origin filtering, empty states and connectivity handling. |
+| 7 | Automate startup and rehearse a small deterministic end-to-end scenario. | Start the services from a repeatable command and complete the [authenticated visual checklist](docs/FRONTEND_REVIEW.md). Demonstrate replay, rejection, human approval and one simulated execution. |
 
 For the review, use Windows, SQLite, the recovered churn-v1 artifacts, and the existing UI and approval controls. Production deployment, PostgreSQL verification, broader dependency reproducibility, migration refactoring, model retraining and tuning, SHAP, extensive benchmarking, security hardening, and UI redesign are deferred.
 
@@ -29,4 +29,4 @@ For the review, use Windows, SQLite, the recovered churn-v1 artifacts, and the e
 | P2 | Align MCIA with report §5.8 and migrate tenant settings with explicit criterion semantics. | Eligible actions use customer-specific benefit and fit, min-max normalization with zero-range handling, report weights, applicable budget and cooldown rules, and visible score contributions. |
 | P3 | Verify optional local containers and PostgreSQL. Exercise event failure recovery and measure throughput, processing latency, and lag. Review ML calibration, subgroup quality, and drift using the existing artifacts where possible. | Repeatable local runbook and measured results support the final report. Any retraining or model replacement requires explicit authorization. |
 
-**Next implementation task** — Surface event provenance and MCIA score breakdowns in Streamlit and rehearse the review demo.
+**Next implementation task** — Automate local startup and rehearse the complete demonstration, including the authenticated browser checklist.

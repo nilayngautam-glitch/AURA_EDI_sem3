@@ -9,6 +9,7 @@ from io import BytesIO
 import asyncio
 import logging
 import time
+from typing import Literal
 from jose import JWTError, jwt
 from fastapi import WebSocket, WebSocketDisconnect
 from fastapi.responses import Response
@@ -19,6 +20,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from ml.inference.predict import ChurnPredictor, ROOT
 from backend.services.event_simulator import simulate_events
+from backend.services.event_visibility import broker_connectivity, customer_stream, iso_utc, pipeline_summary
 from backend.graph_engine.customer_graph import build_customer_graph
 from backend.mcia.optimizer import DEFAULT_WEIGHTS, LEGACY_WEIGHTS, rank_actions, resolve_weights
 from backend.agents.strategy import latest_executions
@@ -576,6 +578,11 @@ def overview(context: AuthContext = Depends(current_context), db: Session = Depe
             "source": "tenant-scoped stored records; dataset labels shown only when a dataset version is imported"}
 
 
+@app.get("/api/dashboard/events")
+def event_dashboard(context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
+    return {**pipeline_summary(db, context.tenant.id), "broker": broker_connectivity()}
+
+
 @app.get("/api/reports/models")
 def model_metrics(context: AuthContext = Depends(current_context)):
     path = ROOT / "ml/reports/model_comparison.json"
@@ -609,19 +616,40 @@ def customer(customer_id: str, context: AuthContext = Depends(current_context), 
 
 
 @app.get("/api/customers/{customer_id}/events")
-def customer_events(customer_id: str, seed: int = 42, context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
+def customer_events(customer_id: str, seed: int = 42, source: Literal["simulated", "kafka"] = "simulated",
+                    context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
     record = _customer_record(db, context.tenant.id, customer_id)
+    if source == "kafka":
+        return customer_stream(db, record)
     features = record.features
     events = simulate_events(customer_id, features, seed)
     return {"items": events, "count": len(events), "provenance": "simulated from aggregate features; original CSV contains no event timestamps"}
 
 
 @app.get("/api/customers/{customer_id}/graph")
-def customer_graph(customer_id: str, seed: int = 42, context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
+def customer_graph(customer_id: str, seed: int = 42, source: Literal["simulated", "kafka"] = "simulated",
+                   context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
     record = _customer_record(db, context.tenant.id, customer_id)
+    if source == "kafka":
+        stream = customer_stream(db, record, limit=30)
+        return build_customer_graph(customer_id, stream["items"], provenance=stream["provenance"])
     features = record.features
     events = simulate_events(customer_id, features, seed)
     return build_customer_graph(customer_id, events)
+
+
+@app.get("/api/customers/{customer_id}/predictions")
+def customer_predictions(customer_id: str, limit: int = 30, context: AuthContext = Depends(current_context),
+                         db: Session = Depends(get_db)):
+    if not 1 <= limit <= 100:
+        raise HTTPException(422, "Invalid prediction limit")
+    record = _customer_record(db, context.tenant.id, customer_id)
+    rows = db.scalars(select(PredictionRecord).where(
+        PredictionRecord.tenant_id == context.tenant.id, PredictionRecord.customer_pk == record.id,
+    ).order_by(PredictionRecord.created_at.desc(), PredictionRecord.id.desc()).limit(limit)).all()
+    return {"items": [{"churn_probability": row.probability, "decision_threshold": row.decision_threshold,
+                       "risk_level": row.risk_level, "model_version": row.model_version,
+                       "timestamp": iso_utc(row.created_at)} for row in rows]}
 
 
 @app.get("/api/actions")
@@ -684,11 +712,18 @@ def _start_workflow_for_customer(customer_id: str, context: AuthContext, db: Ses
 
 def _recommendation_payload(row: Recommendation, db: Session):
     customer = db.get(Customer,row.customer_pk)
-    prediction = db.scalar(select(PredictionRecord).where(PredictionRecord.tenant_id==row.tenant_id,
-        PredictionRecord.customer_pk==row.customer_pk).order_by(PredictionRecord.created_at.desc()).limit(1))
+    run = db.get(AnalysisRun, row.analysis_run_id) if row.analysis_run_id else None
+    run_result = (run.result or {}) if run is not None and run.tenant_id == row.tenant_id else {}
+    prediction = run_result.get("prediction") or {}
+    if not prediction:
+        latest = db.scalar(select(PredictionRecord).where(PredictionRecord.tenant_id==row.tenant_id,
+            PredictionRecord.customer_pk==row.customer_pk).order_by(PredictionRecord.created_at.desc()).limit(1))
+        if latest:
+            prediction = {"risk_level": latest.risk_level, "churn_probability": latest.probability}
     return {"id":row.id,"customer_id":customer.customer_id if customer else None,
-        "risk_level":prediction.risk_level if prediction else "NOT_ANALYZED",
-        "churn_probability":prediction.probability if prediction else None,
+        "risk_level":prediction.get("risk_level", "NOT_ANALYZED"),
+        "churn_probability":prediction.get("churn_probability"),
+        "analysis_origin":run_result.get("origin", "manual") if run is not None and run.tenant_id == row.tenant_id else None,
         "analysis_run_id":row.analysis_run_id,"action_id":row.action_id,"action_name":row.action_name,
         "rationale":row.rationale,"mcia":row.mcia,"eligibility":row.eligibility,"status":row.status,
         "created_at":row.created_at.isoformat()}
@@ -718,7 +753,14 @@ def get_analysis(run_id: str, context: AuthContext = Depends(current_context), d
     agents = db.scalars(select(AgentExecution).where(AgentExecution.tenant_id == context.tenant.id,
         AgentExecution.analysis_run_id == run.id).order_by(AgentExecution.started_at)).all()
     customer = db.get(Customer,run.customer_pk)
+    reviews = db.execute(select(Recommendation.action_name, Approval.decision, Approval.decided_at)
+                         .join(Approval, Approval.recommendation_id == Recommendation.id)
+                         .where(Recommendation.analysis_run_id == run.id, Recommendation.tenant_id == context.tenant.id,
+                                Approval.tenant_id == context.tenant.id)
+                         .order_by(Approval.decided_at)).all()
     return {"run_id":run.id,"customer_id":customer.customer_id if customer else None,"status":run.status,"result":run.result,
+        "origin":(run.result or {}).get("origin","manual"),
+        "reviews":[{"action":action,"decision":decision,"timestamp":iso_utc(decided)} for action,decision,decided in reviews],
         "error":run.error,"created_at":run.created_at.isoformat(),"completed_at":run.completed_at.isoformat() if run.completed_at else None,
         "agent_executions":[{"agent":a.agent_name,"status":a.status,"output":a.output_json,"error":a.error,
             "started_at":a.started_at.isoformat() if a.started_at else None,
@@ -726,14 +768,20 @@ def get_analysis(run_id: str, context: AuthContext = Depends(current_context), d
 
 
 @app.get("/api/analysis")
-def list_analyses(limit: int = 50, offset: int = 0, context: AuthContext = Depends(current_context),
+def list_analyses(limit: int = 50, offset: int = 0, customer_id: str | None = None,
+                  origin: Literal["manual", "event_driven"] | None = None, context: AuthContext = Depends(current_context),
                   db: Session = Depends(get_db)):
     if not 1 <= limit <= 200 or offset < 0: raise HTTPException(422,"Invalid pagination")
     query=select(AnalysisRun).where(AnalysisRun.tenant_id == context.tenant.id)
+    if customer_id is not None:
+        query = query.where(AnalysisRun.customer_pk == _customer_record(db, context.tenant.id, customer_id).id)
+    if origin:
+        query = query.where(func.coalesce(AnalysisRun.result["origin"].as_string(), "manual") == origin)
     total=db.scalar(select(func.count()).select_from(query.subquery())) or 0
     rows=db.scalars(query.order_by(AnalysisRun.created_at.desc()).offset(offset).limit(limit)).all()
     return {"total":total,"items":[{"run_id":row.id,"customer_id":db.get(Customer,row.customer_pk).customer_id,
-        "status":row.status,"created_at":row.created_at.isoformat(),"completed_at":row.completed_at.isoformat() if row.completed_at else None}
+        "status":row.status,"origin":(row.result or {}).get("origin","manual"),
+        "created_at":row.created_at.isoformat(),"completed_at":row.completed_at.isoformat() if row.completed_at else None}
         for row in rows]}
 
 

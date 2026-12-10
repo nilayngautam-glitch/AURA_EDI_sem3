@@ -2,6 +2,16 @@
 
 Updated 2026-12-10. The November notes below retain the historical implementation and verification record.
 
+## Review Task 6 — Streamlit evidence and review visibility
+
+- Kept the ten existing workspace pages. Overview adds tenant-scoped Kafka ledger counts, affected customers, outbox status, validated receipts, waiting customers, completed event analyses, review and execution counts, and persisted last-seen timestamps. Kafka broker metadata connectivity is displayed separately. The panel supports manual and optional 15-second refresh.
+- Customer Profile shows Kafka ledger versus manual simulation, feature coverage, stored prediction history, and workflow trigger IDs, origin, agent states and reviewer decisions. Causal Explorer can display the persisted customer ledger as a descriptive NetworkX graph. Retention Center shows signed MCIA contributions and sources while retaining approvals and legacy score display. History can filter reviews by analysis origin.
+- Added read-only dashboard and prediction endpoints, source selection on events and graphs, and customer/origin filters and review details on analysis reads. No migration or model change. Unpersisted DLQ, duplicate and failure volumes are outside the dashboard.
+- **Live check** — The isolated local API returned a reachable broker, 33 accepted events, 33 published outbox rows, 33 validated receipts, one completed event analysis and one simulated execution for the demo tenant. It also returned two stored customer predictions and two event-driven runs.
+- **Tests** — With `AURA_TEST_KAFKA=127.0.0.1:19092`, `python -m pytest -q -p no:cacheprovider --tb=short` passed **74 tests in 101.34 s**, including both real Kafka integrations. Authenticated AppTests covered navigation, graph and origin filters, empty/error states, historical MCIA display and review controls.
+- **Browser verification** — Chrome rendered the local sign-in screen, and the API logged a successful browser login and subsequent authenticated page requests. The browser access host was unavailable and native window focus was interrupted, so the authenticated visual walkthrough and dashboard screenshots were not completed. Follow the [manual browser checklist](docs/FRONTEND_REVIEW.md) to finish the visual pass.
+- **Next task** — Automate startup and rehearse the complete local demonstration.
+
 ## Review Task 5 — Report-aligned MCIA
 
 - New default utility uses `0.40 R + 0.25 F - 0.20 M - 0.15 T` after eligible-set min-max scaling, with constant criteria normalized to zero. Customer feature and diagnosis evidence drives action-specific need, while segment, plan and tenure drive fit. The fitted risk score scales the raw benefit proxy. New recommendations persist the complete score breakdown in the existing JSON field.
