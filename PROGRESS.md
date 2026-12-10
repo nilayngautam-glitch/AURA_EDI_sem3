@@ -2,6 +2,24 @@
 
 Updated 2026-12-10. The November notes below retain the historical implementation and verification record.
 
+## Review Task 2 — Event contract, NHPP and raw Kafka publication
+
+- Added version 1 Pydantic behavioural events with UTC normalization, a feature-typed payload, and a canonical UUIDv5 based on tenant, customer, event type, UTC timestamp and sequence. The CLI reads the existing tenant-scoped customer records. The legacy simulator and manual analysis paths are separate.
+- Implemented seeded NHPP thinning with a daily sinusoidal intensity, per-event peaks and feature-scaled means. Per-customer streams are merged in timestamp order. Customer rows are batched and events stream to an idempotent Kafka producer with all acknowledgements. The CLI reports delivery outcomes and can validate acknowledged offsets with a fresh, non-committing consumer.
+- **Real broker verification** — Five supplied synthetic customers loaded into a disposable migrated SQLite database, seed 42, UTC start 2026-12-01, seven-day window. Dry run generated **40**. Publication to `aura.events.raw` on `127.0.0.1:19092` generated **40**, delivered **40**, and reported **0** failures. The verification group received and validated **40**, matching identities and partition keys with **0** missing. Existing Kafka topic data was retained.
+- **Tests** — `python -m pytest -q -p no:cacheprovider --tb=short` passed all **41** tests using an isolated database and graph checkpoint. The 11 new checks cover envelope validation, IDs, JSON, keys, UTC bounds, reproducibility, and intensity variation.
+- See the [event contract and PowerShell demo](docs/BEHAVIOURAL_EVENTS.md) and [local broker setup](docs/KAFKA_LOCAL_WINDOWS.md). The 12,000-customer, 30-day configuration is supported by the CLI. The broker verification used five customers.
+- **Next task** — Implement raw ingestion, tenant/customer validation, and a replay-safe ledger, feature update and outbox transaction, with DLQ routing for rejected events.
+
+## Review preparation — Windows checkpoint and native Kafka
+
+- Created local Git checkpoint `bd73e12` for the verified application and both recovered model artifacts. Reviewed staged paths for secrets and local artifacts. The real environment file, virtual environments, SQLite databases and sidecars, Kafka runtime storage, and the local project report were outside the checkpoint. The original ignore-listed pickle remains on disk.
+- Captured `python -m pip freeze` from the passing Windows x64 Python 3.14.2 environment in `requirements-windows.lock.txt`. The baseline uses NumPy 2.4.2, pandas 3.0.5, scikit-learn 1.9.1, XGBoost 3.4.1, joblib 1.6.0, FastAPI 0.166.0, LangGraph 1.3.1, Streamlit 1.68.0, SQLAlchemy 2.1.10, Alembic 1.20.1 and pytest 9.2.0. The optional Kafka client is pinned separately at `confluent-kafka==2.15.1`; the Windows CPython 3.14 wheel installed successfully.
+- Java and Kafka were initially absent. Downloaded and checksum-verified portable Temurin Java 21.0.13.1 and Apache Kafka 4.1.2, then started a real loopback-only KRaft broker on `127.0.0.1:19092`. The startup script initializes the ignored broker storage on first use.
+- `python scripts/kafka_smoke.py` created `aura.events.raw`, `aura.events.validated`, and `aura.events.dlq` and verified acknowledged produce/consume round trips on the dedicated `aura.kafka.smoke` topic at partition 0, offsets 0 and 1. After restarting with the same storage and moving broker logs into the ignored runtime directory, the round trip passed at offset 2. See [Windows Kafka startup and verification](docs/KAFKA_LOCAL_WINDOWS.md). Application event processing is the next work item.
+- `python -m pip check` reported no broken requirements. `python -m alembic upgrade head` passed on a disposable SQLite database, and `python -m pytest -q -p no:cacheprovider --tb=short` passed all 30 tests in 24.66 seconds with an isolated graph checkpoint and disabled LLM calls.
+- Reordered [the implementation plan](IMPLEMENTATION_PLAN.md) around the 11 December 2026 review. Next, define the event envelope and publish a small, reproducible NHPP workload to `aura.events.raw`.
+
 ## Phase 1, Task 1.1 — XGBoost artifact recovery and Windows inference
 
 **Root cause confirmed.** The archive copy at `D:/AURA.zip` passed ZIP CRC validation and matched the working 292,147-byte pickle byte for byte. Its SHA-256 is `1aa8a7799c92c01524b0c451c64a24ab1ab6483ea3b64b3a0619d3851fd8afe0`. Joblib reached `Booster.__setstate__` and the native `XGBoosterUnserializeFromBuffer` rejected the memory snapshot with `XGBoostError: input stream corrupted`. The archived configuration stores the platform-specific RNG state as decimal text and the Windows runtime serializes it as hex. Substituting only a locally serialized RNG value in memory made the original snapshot deserializer succeed. The embedded 240-tree model loaded through XGBoost's native model loader. Neither probe wrote to the original artifact.
