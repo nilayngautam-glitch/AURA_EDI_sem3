@@ -20,7 +20,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from ml.inference.predict import ChurnPredictor, ROOT
 from backend.services.event_simulator import simulate_events
 from backend.graph_engine.customer_graph import build_customer_graph
-from backend.mcia.optimizer import rank_actions
+from backend.mcia.optimizer import DEFAULT_WEIGHTS, LEGACY_WEIGHTS, rank_actions, resolve_weights
+from backend.agents.strategy import latest_executions
 from backend.database.models import (Tenant, User, Membership, Customer, DatasetVersion, Prediction as PredictionRecord,
                                      CustomerEvent, AnalysisRun, AgentExecution, Recommendation, Approval, ActionExecution,
                                      OutcomeFeedback, AuditLog)
@@ -149,10 +150,25 @@ class UserInviteRequest(BaseModel):
 
 
 class MCIAWeightsRequest(BaseModel):
-    money: float = Field(ge=0)
-    time: float = Field(ge=0)
-    relation: float = Field(ge=0)
-    feasibility: float = Field(ge=0)
+    model_config = ConfigDict(extra="forbid")
+    money: float = Field(ge=0, allow_inf_nan=False)
+    time: float = Field(ge=0, allow_inf_nan=False)
+    relation: float = Field(ge=0, allow_inf_nan=False)
+    feasibility: float = Field(ge=0, allow_inf_nan=False)
+
+
+class ReportMCIAWeightsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    retention_benefit: float = Field(ge=0, allow_inf_nan=False)
+    segment_fit: float = Field(ge=0, allow_inf_nan=False)
+    monetary_cost: float = Field(ge=0, allow_inf_nan=False)
+    turnaround_time: float = Field(ge=0, allow_inf_nan=False)
+
+
+class MCIAActionPolicyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    max_action_cost: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    cooldown_days: int = Field(default=0, ge=0, le=3650)
 
 
 class BatchAnalysisRequest(BaseModel):
@@ -294,26 +310,53 @@ def invite_user(payload: UserInviteRequest, context: AuthContext = Depends(requi
 
 @app.get("/api/settings")
 def tenant_settings(context: AuthContext = Depends(current_context)):
+    settings = context.tenant.settings_json or {}
+    stored = settings.get("mcia_weights")
+    mode, effective = resolve_weights(stored)
+    policy = settings.get("action_policy", {})
     return {"tenant": {"id": context.tenant.id, "name": context.tenant.name, "industry": context.tenant.industry},
-            "mcia_weights": context.tenant.settings_json.get("mcia_weights", {"money":0.25,"time":0.25,"relation":0.25,"feasibility":0.25}),
+            "mcia_weights": stored if mode == "legacy-v1" else LEGACY_WEIGHTS,
+            "mcia_mode": mode, "mcia_effective_weights": effective, "mcia_report_defaults": DEFAULT_WEIGHTS,
+            "mcia_action_policy": {"max_action_cost": policy.get("max_action_cost"), "cooldown_days": policy.get("cooldown_days", 0)},
             "active_prediction_threshold": (_predictor.threshold if _predictor else ChurnPredictor().threshold)}
 
 
 @app.put("/api/settings/mcia")
-def update_mcia_weights(payload: MCIAWeightsRequest, context: AuthContext = Depends(require_roles("OWNER", "ADMIN")),
+def update_mcia_weights(payload: MCIAWeightsRequest | ReportMCIAWeightsRequest, context: AuthContext = Depends(require_roles("OWNER", "ADMIN")),
                         db: Session = Depends(get_db)):
     weights = payload.model_dump()
-    if sum(weights.values()) <= 0: raise HTTPException(422, "At least one weight must be positive")
+    try:
+        mode, effective = resolve_weights(weights)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    weights = weights if mode == "legacy-v1" else effective
     tenant = db.get(Tenant, context.tenant.id)
     settings = dict(tenant.settings_json or {})
-    previous = settings.get("mcia_weights", {"money":0.25,"time":0.25,"relation":0.25,"feasibility":0.25})
+    previous = settings.get("mcia_weights")
     settings["mcia_weights"] = weights
     tenant.settings_json = settings
     db.add(AuditLog(id=str(uuid4()), tenant_id=tenant.id, user_id=context.user.id,
         action="tenant.mcia_weights.update", resource_type="tenant_settings", resource_id=tenant.id,
-        details={"previous":previous,"updated":weights}))
+        details={"previous":previous,"updated":weights,"mode":mode}))
     db.commit()
-    return {"mcia_weights": weights, "note": "Weights affect future candidate rankings; historical recommendations retain their recorded breakdown."}
+    return {"mcia_weights": weights, "mcia_mode": mode, "mcia_effective_weights": effective,
+            "note": "Weights affect future candidate rankings; historical recommendations retain their recorded breakdown."}
+
+
+@app.put("/api/settings/mcia/policy")
+def update_mcia_policy(payload: MCIAActionPolicyRequest, context: AuthContext = Depends(require_roles("OWNER", "ADMIN")),
+                       db: Session = Depends(get_db)):
+    tenant = db.get(Tenant, context.tenant.id)
+    settings = dict(tenant.settings_json or {})
+    previous = dict(settings.get("action_policy", {}))
+    changes = payload.model_dump(exclude_unset=True)
+    settings["action_policy"] = {**previous, **changes}
+    tenant.settings_json = settings
+    db.add(AuditLog(id=str(uuid4()), tenant_id=tenant.id, user_id=context.user.id,
+        action="tenant.mcia_policy.update", resource_type="tenant_settings", resource_id=tenant.id,
+        details={"previous": {key: previous.get(key) for key in changes}, "updated": changes}))
+    db.commit()
+    return {"mcia_action_policy": settings["action_policy"]}
 
 
 @app.get("/api/settings/llm")
@@ -583,11 +626,16 @@ def customer_graph(customer_id: str, seed: int = 42, context: AuthContext = Depe
 
 @app.get("/api/actions")
 def actions(customer_id: str | None = None, context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
-    weights = context.tenant.settings_json.get("mcia_weights")
+    settings = context.tenant.settings_json or {}
+    weights = settings.get("mcia_weights")
     if customer_id:
         record = _customer_record(db, context.tenant.id, customer_id)
-        return rank_actions(record.features, weights)
-    return rank_actions({}, weights)
+        probability = db.scalar(select(PredictionRecord.probability).where(
+            PredictionRecord.tenant_id == context.tenant.id, PredictionRecord.customer_pk == record.id,
+        ).order_by(PredictionRecord.created_at.desc()).limit(1))
+        return rank_actions(record.features, weights, prediction={"churn_probability": probability},
+                            tenant_settings=settings, last_executions=latest_executions(db, context.tenant.id, record.id, settings))
+    return rank_actions({}, weights, tenant_settings=settings)
 
 
 def _start_workflow_for_customer(customer_id: str, context: AuthContext, db: Session):

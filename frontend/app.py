@@ -59,6 +59,8 @@ def show_frame(data, *, empty="No records to display.", height=None):
         return frame
     options={"width":"stretch","hide_index":True}
     if height is not None: options["height"]=height
+    if "mcia" in frame.columns:
+        frame["mcia"] = frame["mcia"].map(lambda value: json.dumps(value, ensure_ascii=False) if isinstance(value, dict) else value)
     st.dataframe(frame, **options)
     return frame
 
@@ -512,7 +514,7 @@ def actions_page(roles):
                     st.caption(f"Eligibility: {rec['eligibility']} · Score is relative decision support, not churn probability or ROI.")
                     with st.expander("Review evidence and score"):
                         detail=get(f"/api/recommendations/{rec['id']}")
-                        st.json({"M/T/R/F":rec["mcia"],"approval":(detail or {}).get("approval"),"execution":(detail or {}).get("execution")})
+                        st.json({"MCIA":rec["mcia"],"approval":(detail or {}).get("approval"),"execution":(detail or {}).get("execution")})
                         run=get(f"/api/analysis/{rec['analysis_run_id']}") if rec.get("analysis_run_id") else None
                         if run:
                             result=run.get("result") or {}
@@ -667,10 +669,12 @@ def settings_page(context, roles):
     with tabs[2]:
         if not roles.intersection({"OWNER","ADMIN"}): st.info("MCIA settings are limited to owners and administrators.")
         elif settings:
-            current=settings["mcia_weights"]
+            legacy=settings["mcia_mode"] == "legacy-v1"
+            migrate=legacy and st.checkbox("Use report-aligned criteria for future rankings")
+            current=settings["mcia_report_defaults"] if migrate else settings["mcia_effective_weights"]
             with st.form("mcia_form"):
-                weights={key:st.number_input(f"{key.title()} weight",min_value=0.0,max_value=10.0,value=float(current[key]),step=.1) for key in ("money","time","relation","feasibility")}
-                st.caption("Weights are normalized on calculation. Money and Time are costs; Relationship and Feasibility are benefits.")
+                weights={key:st.number_input(f"{key.replace('_',' ').title()} weight",min_value=0.0,max_value=10.0,value=float(current[key]),step=.05) for key in current}
+                st.caption("Weights are normalized on calculation. The selected criteria apply to future recommendations.")
                 save=st.form_submit_button("Save MCIA weights",type="primary")
             if save:
                 result=put("/api/settings/mcia",weights)

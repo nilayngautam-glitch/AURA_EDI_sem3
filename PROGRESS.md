@@ -2,6 +2,14 @@
 
 Updated 2026-12-10. The November notes below retain the historical implementation and verification record.
 
+## Review Task 5 — Report-aligned MCIA
+
+- New default utility uses `0.40 R + 0.25 F - 0.20 M - 0.15 T` after eligible-set min-max scaling, with constant criteria normalized to zero. Customer feature and diagnosis evidence drives action-specific need, while segment, plan and tenure drive fit. The fitted risk score scales the raw benefit proxy. New recommendations persist the complete score breakdown in the existing JSON field.
+- Explicit legacy weight sets keep their four original static criteria and scoring until the owner switches criteria. Historical recommendations retain their stored scores. Eligibility and tenant exclusions apply before scoring. Optional per-action budget and same-customer/action cooldown can be configured through `PUT /api/settings/mcia/policy` and default to disabled. Estimates apply at ranking time, with no campaign budget tracking.
+- **Held-out synthetic examples** — With the fitted model, `CUST_06897` had probability 0.524934 and billing assistance ranked first (0.4950), driven by two payment failures and 12 overdue days. `CUST_09146` had probability 0.411433 and priority technical support ranked first (0.1250), driven by four support tickets and three unresolved tickets. See [the complete rankings and scoring rules](docs/MCIA_DOCUMENTATION.md).
+- **Verification** — With `AURA_TEST_KAFKA=127.0.0.1:19092`, `python -m pytest -q -s -p no:cacheprovider --tb=short` passed **72 tests in 55.16 s**, including the prior 59 and both real broker integrations. The event-triggered review still produced exactly one simulated execution after one human approval and five rejections. No migration, model change or threshold change was required.
+- **Next task** — Make score components, event provenance, and review evidence easy to inspect in Streamlit, then rehearse the full demo.
+
 ## Review Task 4 — Event-triggered LangGraph and human review
 
 - The validated worker checks the message against tenant-owned ledger and outbox rows, then persists one receipt per event ID before committing its Kafka offset. Historical receipts do not schedule analyses. The bounded dispatcher coalesces eligible events by customer, links all trigger IDs atomically with the run, and defers new work while an analysis is running or awaiting review. A restarted dispatcher recovers pre-review work using the same run ID and checkpoint.

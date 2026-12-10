@@ -70,6 +70,36 @@ def test_saved_model_predicts_and_rejects_bad_schema():
     with pytest.raises(ValueError): predictor.predict(sample.customer_id, {**features, "churn": 1})
 
 
+def test_mcia_settings_preserve_recorded_scores_and_apply_execution_cooldown(client):
+    seed_customer(client)
+    defaults = client.get("/api/settings").json()
+    assert defaults["mcia_mode"] == "report-v2"
+    assert defaults["mcia_effective_weights"]["retention_benefit"] == .4
+    run = client.post("/api/customers/CUST_00001/analyze")
+    assert run.status_code == 202
+    recommendations = run.json()["recommendations"]
+    followup = next(item for item in recommendations if item["action_id"] == "success_followup")
+    recommendation_url = f"/api/recommendations/{followup['id']}"
+    assert followup["mcia"]["breakdown"]["mode"] == "report-v2"
+    assert client.post(f"{recommendation_url}/approve", json={}).status_code == 200
+    policy = client.put("/api/settings/mcia/policy", json={"cooldown_days": 7, "max_action_cost": 100})
+    assert policy.status_code == 200
+    assert policy.json()["mcia_action_policy"]["cooldown_days"] == 7
+    current_candidates = client.get("/api/actions", params={"customer_id": "CUST_00001"}).json()
+    assert all(item["id"] != "success_followup" for item in current_candidates)
+    assert client.get(recommendation_url).json()["mcia"] == followup["mcia"]
+
+    legacy = client.put("/api/settings/mcia", json={"money": 3, "time": 2, "relation": 4, "feasibility": 1})
+    assert legacy.status_code == 200
+    assert legacy.json()["mcia_mode"] == "legacy-v1"
+    report = client.put("/api/settings/mcia", json={
+        "retention_benefit": 4, "segment_fit": 2.5, "monetary_cost": 2, "turnaround_time": 1.5,
+    })
+    assert report.status_code == 200
+    assert report.json()["mcia_effective_weights"]["retention_benefit"] == .4
+    assert client.get(recommendation_url).json()["mcia"] == followup["mcia"]
+
+
 def test_blank_threshold_env_falls_back_and_invalid_values_are_actionable(monkeypatch):
     monkeypatch.setenv("AURA_PREDICTION_THRESHOLD", "   ")
     predictor = ChurnPredictor()

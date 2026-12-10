@@ -1,38 +1,27 @@
 from backend.agents.schemas import StrategyNarrative
 from backend.llm.gateway import LLMGateway
 from backend.mcia.optimizer import rank_actions
+from backend.database.models import ActionExecution, Recommendation
+from sqlalchemy import func, select
 import re
 
 
-def _eligible(action: dict, features: dict, policy: dict) -> tuple[bool, str]:
-    if action["id"] in set(policy.get("excluded_action_ids", [])): return False, "Excluded by tenant policy"
-    if action["money"] > int(policy.get("max_money_rating", 5)): return False, "Exceeds configured relative money rating limit"
-    contract = str(features.get("contract_type", ""))
-    if action["id"] == "billing_assistance" and not any(float(features.get(key, 0) or 0) > 0 for key in ("payment_failures_90d", "days_payment_overdue", "billing_disputes")):
-        return False, "No billing-friction indicator in available features"
-    if action["id"] == "priority_support" and not any(float(features.get(key, 0) or 0) > 0 for key in ("support_tickets_30d", "unresolved_tickets", "service_downtime_hours", "api_error_rate")):
-        return False, "No support or technical indicator in available features"
-    if action["id"] == "onboarding" and not (float(features.get("login_frequency_30d", 100) or 0) <= 5 or float(features.get("feature_usage_rate", 100) or 0) <= 30):
-        return False, "Available activity indicators do not meet onboarding criteria"
-    if action["id"] == "retention_discount" and (contract != "Month-to-month" or float(features.get("satisfaction_score", 5) or 5) > 3):
-        return False, "Discount requires month-to-month contract and satisfaction score at or below 3"
-    if action["id"] == "contract_review" and float(features.get("days_to_renewal", 365) or 365) > int(policy.get("contract_review_days", 45)):
-        return False, "Renewal is outside the tenant's contract review window"
-    return True, "Eligible under available feature evidence and tenant policy"
+def latest_executions(db, tenant_id: str, customer_pk: str, tenant_settings: dict) -> dict:
+    if not tenant_settings.get("action_policy", {}).get("cooldown_days", 0):
+        return {}
+    return dict(db.execute(
+        select(Recommendation.action_id, func.max(ActionExecution.executed_at))
+        .join(ActionExecution, ActionExecution.recommendation_id == Recommendation.id)
+        .where(Recommendation.tenant_id == tenant_id, Recommendation.customer_pk == customer_pk,
+               ActionExecution.tenant_id == tenant_id, ActionExecution.status == "executed")
+        .group_by(Recommendation.action_id)
+    ).all())
 
 
 def run_strategy(features: dict, diagnosis: dict, prediction: dict, weights: dict | None,
-                 tenant_settings: dict, gateway: LLMGateway):
-    policy = tenant_settings.get("action_policy", {})
-    ranked = rank_actions(features, weights)
-    candidates = []
-    for action in ranked:
-        eligible, reason = _eligible(action, features, policy)
-        action = {**action, "eligible": eligible, "eligibility_reason": reason,
-                  "estimated_cost": tenant_settings.get("action_cost_assumptions", {}).get(action["id"]),
-                  "cost_currency": tenant_settings.get("cost_currency") if action["id"] in tenant_settings.get("action_cost_assumptions", {}) else None,
-                  "approval_required": True}
-        if eligible: candidates.append(action)
+                 tenant_settings: dict, gateway: LLMGateway, last_executions=None):
+    candidates = rank_actions(features, weights, diagnosis=diagnosis, prediction=prediction,
+                              tenant_settings=tenant_settings, last_executions=last_executions)
     llm_payload = {"diagnosis":[{"potential_reason":item.get("potential_reason"),
                     "supporting_features":item.get("supporting_features"),"explanation":item.get("explanation")}
                     for item in diagnosis.get("items", [])],

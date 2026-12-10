@@ -18,7 +18,7 @@ from sqlalchemy import select, func
 from backend.agents.detect import run_detect
 from backend.agents.diagnose import run_diagnose
 from backend.agents.predict import PredictAgent
-from backend.agents.strategy import run_strategy
+from backend.agents.strategy import latest_executions, run_strategy
 from backend.agents.execute import ExecuteAgent
 from backend.agents.schemas import AnalysisStart, ApprovalResume
 from backend.database.models import (AgentExecution, AnalysisRun, Recommendation, LLMUsage, AuditLog, Prediction)
@@ -146,9 +146,17 @@ def _predict(state: WorkflowState):
 
 
 def _strategy(state: WorkflowState):
+    settings = _llm_settings(state)
+    with _sessions()() as db:
+        run = db.get(AnalysisRun, state["analysis_run_id"])
+        previous = run.result or {}
+        if "strategy" in previous and "recommendation_ids" in previous:
+            return {"strategy": previous["strategy"], "recommendation_ids": previous["recommendation_ids"],
+                    "status": "pending_approval"}
+        history = latest_executions(db, state["tenant_id"], state["customer_pk"], settings)
     gateway = LLMGateway()
     candidates, usage = run_strategy(state["features"], state["diagnose"], state["prediction"],
-                                     state.get("mcia_weights"), _llm_settings(state), gateway)
+                                     state.get("mcia_weights"), settings, gateway, history)
     _record_llm(state, "Strategy", usage)
     recommendation_ids = []
     with _sessions()() as db:
@@ -161,7 +169,7 @@ def _strategy(state: WorkflowState):
                 row = Recommendation(id=__import__("uuid").uuid4().__str__(), tenant_id=state["tenant_id"],
                     customer_pk=state["customer_pk"], analysis_run_id=state["analysis_run_id"],
                     action_id=action["id"], action_name=action["name"], rationale=action["rationale"],
-                    mcia={k:action[k] for k in ("money","time","relation","feasibility","mcia_score","weights","estimated_cost","cost_currency")},
+                    mcia={k:action[k] for k in ("money","time","relation","feasibility","mcia_score","weights","estimated_cost","cost_currency","breakdown")},
                     eligibility=action["eligibility_reason"], status="pending_approval", idempotency_key=key,
                     created_by=state["user_id"])
                 db.add(row); db.flush()
