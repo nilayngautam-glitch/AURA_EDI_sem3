@@ -2,6 +2,16 @@
 
 Updated 2026-12-10. The November notes below retain the historical implementation and verification record.
 
+## Review Task 7 — Demonstration automation and rehearsal
+
+- Added Windows startup, workload, status and shutdown commands. Each profile uses a dedicated SQLite database, LangGraph checkpoint file, Kafka consumer groups and logs. The existing API provisions the owner and synthetic data. Windows DPAPI protects the generated credential.
+- Streaming rehearsal imported 12,000 synthetic customers. For `CUST_04562`, 28 acknowledged NHPP events produced 28 ledger rows, 28 published outbox rows and 28 validated receipts. Three model features changed. One run linked all 28 triggers, returned **88.29% CRITICAL** with churn-v1 at threshold **0.38**, and paused for review. Priority technical support ranked first at **0.3786**. Deliberate replay committed the offsets and kept the counts and run unchanged.
+- The authorized API rehearsal approved priority technical support and rejected five alternatives. One simulated execution and one matching audit record persisted. The duplicate execution request returned the existing result. Repeat startup reused the supervisor; shutdown stopped the app and workers while the existing broker stayed reachable. Restart preserved the event evidence, review decisions, execution and audit.
+- With Kafka unreachable on port 29100 and workers disabled, the owner signed in and ran manual analysis for `CUST_00001`. The fitted model returned **16.03% LOW** at threshold **0.38**. The workflow recorded three MCIA recommendations and labeled the timeline simulated. One explicit approval produced one additional simulated execution and audit record in the rehearsal profile.
+- Streamlit HTTP readiness was verified. The browser automation host was unavailable for the authenticated visual walkthrough. Follow the [college review guide](DEMO_GUIDE.md) to complete the visual check before presenting.
+- With disposable SQLite and checkpoint files and `AURA_TEST_KAFKA=127.0.0.1:19092`, `python -m pytest -q -p no:cacheprovider --tb=short` passed **74 tests in 95.75 s**, including both real Kafka integrations. All five PowerShell demo files passed the PowerShell parser.
+- A separate cold-start profile provisioned its own Kafka broker from empty storage. It acknowledged and persisted 33 events and produced a new pending review at **85.96% CRITICAL**. The app and workers stopped cleanly. The owned Java process required the bounded termination fallback after the stop signal.
+
 ## Review Task 6 — Streamlit evidence and review visibility
 
 - Kept the ten existing workspace pages. Overview adds tenant-scoped Kafka ledger counts, affected customers, outbox status, validated receipts, waiting customers, completed event analyses, review and execution counts, and persisted last-seen timestamps. Kafka broker metadata connectivity is displayed separately. The panel supports manual and optional 15-second refresh.

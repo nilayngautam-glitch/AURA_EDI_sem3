@@ -2,7 +2,7 @@
 
 Use the demo database and authenticated local app. A walkthrough with Kafka evidence needs at least one completed pass through raw ingestion, the outbox relay and the validated analysis worker. Follow [the event analysis runbook](EVENT_ANALYSIS.md) to prepare the tenant and customer. Keep the API and analysis worker on the same graph checkpoint file.
 
-From the repository root, launch the API and UI in separate PowerShell terminals. Use the demo database and checkpoint settings in the API terminal.
+Use the [automated demo launcher](../DEMO_GUIDE.md) for the college review. If you run the API and UI individually, launch them from the repository root in separate PowerShell terminals. Use the demo database and checkpoint settings in the API terminal.
 
 ```powershell
 # API terminal

@@ -65,7 +65,7 @@ class ConsumerResult:
 
 def run_consumer(bootstrap, group, topic, dlq_topic, session_factory, observation_start,
                  *, limit=None, idle_timeout=None, offset_reset="latest", should_stop=lambda: False,
-                 persist=persist_event) -> ConsumerResult:
+                 persist=persist_event, on_assignment=None, on_idle=None) -> ConsumerResult:
     consumer = Consumer({
         "bootstrap.servers": bootstrap, "group.id": group, "enable.auto.commit": False,
         "enable.auto.offset.store": False, "auto.offset.reset": offset_reset,
@@ -75,6 +75,8 @@ def run_consumer(bootstrap, group, topic, dlq_topic, session_factory, observatio
     def assigned(_consumer, partitions):
         logger.info("Event consumer assigned group=%s topic=%s partitions=%s",
                     group, topic, [partition.partition for partition in partitions])
+        if partitions and on_assignment:
+            on_assignment()
 
     try:
         publisher = AcknowledgedPublisher(bootstrap)
@@ -86,6 +88,8 @@ def run_consumer(bootstrap, group, topic, dlq_topic, session_factory, observatio
                 break
             message = consumer.poll(0.5)
             if message is None:
+                if on_idle and not should_stop():
+                    on_idle()
                 continue
             last_message = monotonic()
             if message.error():

@@ -1,5 +1,7 @@
 # Event-triggered retention demo
 
+For automated startup, workload publication and shutdown, see the [college review demo guide](../DEMO_GUIDE.md). The commands below also support running the workers individually.
+
 The validated worker checks the canonical event envelope and key against tenant-owned ledger and outbox rows. SQLite records each event ID once before the worker commits its Kafka offset. A bounded dispatch pass groups eligible receipts by tenant and customer, links every trigger ID to one analysis run, and loads the latest persisted customer features and up to 100 linked ledger events. Historical events before the stream observation start receive a receipt but do not schedule analysis.
 
 The dispatcher reuses Detect, Diagnose, Predict, and Strategy and stops at the existing human approval interrupt. Its audit identity is a disabled internal account without tenant memberships. Automatic analysis uses deterministic explanations. The existing approver authorization and simulated execution path remain in use.

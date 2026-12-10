@@ -4,6 +4,8 @@ AURA is a local-first academic customer-retention intelligence prototype. It com
 
 ## Current implementation
 
+For the Windows college review, use the [automated demo guide](DEMO_GUIDE.md). It starts the local stack against an isolated SQLite database and provides a real Kafka workload, status checks, and a manual-only fallback.
+
 Implemented: supplied data validation; three trained and compared models; training-only OOF threshold selection; FastAPI APIs; SQLAlchemy persistence and Alembic migrations; password-hashed signup/login/logout and role controls; tenant-scoped records; five-agent persistent LangGraph workflow with actual human interrupt; optional centralized LLM gateway and deterministic fallback; recommendation approval/rejection and safe simulated execution; dataset upload; authenticated event WebSocket; redesigned Streamlit workspace with ten pages; tenant CSV/PDF reports; Docker Compose configuration. The frontend includes customer search, server-side filtering/sorting, profiles, persisted workflow traces, activity history, reports, and tenant settings. See [PROGRESS.md](PROGRESS.md) for limitations and verification.
 
 ## Dataset
@@ -22,7 +24,7 @@ At fixed 0.50 threshold, selected XGBoost test metrics are accuracy 0.7108, prec
 - **Backend:** FastAPI, Pydantic request validation, bearer tokens, tenant-scoped services.
 - **Persistence:** SQLAlchemy 2, SQLite locally; PostgreSQL URL support; Alembic baseline in `alembic/`.
 - **ML:** scikit-learn pipelines and XGBoost, saved artifact in `ml/artifacts/`.
-- **Events/graph/actions:** seeded simulated events, NetworkX graph, normalized M/T/R/F utility scores.
+- **Events/graph/actions:** seeded NHPP events over local Kafka, replay-safe SQLite ingestion and outbox, event-triggered analysis, descriptive NetworkX graphs, and report-aligned MCIA.
 
 Database entities include tenants, users, memberships, datasets, customers, events, model metadata, predictions, analysis runs, agent executions, recommendations, approvals, action executions, feedback, audit logs, and LLM usage.
 
