@@ -1,105 +1,153 @@
-# AURA — AI-Powered User Retention Analytics
+# AURA | AI-Powered User Retention Analytics
 
-AURA is a local-first academic customer-retention intelligence prototype. It combines a trained churn-risk model, customer feature inspection, explicitly simulated event timelines, NetworkX graphs, and transparent MCIA decision support. The supplied data is synthetic and does not establish real-world model validity or causal effects.
+AURA is a local-first academic prototype for customer-retention decision support. It combines a fitted churn model with synthetic behavioural events, descriptive evidence and human-reviewed intervention simulation. The core demo needs no paid services or external API credentials.
 
-## Current implementation
+## Problem statement
 
-For the Windows college review, use the [automated demo guide](DEMO_GUIDE.md). It starts the local stack against an isolated SQLite database and provides a real Kafka workload, status checks, and a manual-only fallback.
+A churn score helps identify customers who may need attention. An operator still needs to assess the evidence, compare suitable interventions under operational constraints and record who approved an action. AURA connects those steps in one workflow.
 
-Implemented: supplied data validation; three trained and compared models; training-only OOF threshold selection; FastAPI APIs; SQLAlchemy persistence and Alembic migrations; password-hashed signup/login/logout and role controls; tenant-scoped records; five-agent persistent LangGraph workflow with actual human interrupt; optional centralized LLM gateway and deterministic fallback; recommendation approval/rejection and safe simulated execution; dataset upload; authenticated event WebSocket; redesigned Streamlit workspace with ten pages; tenant CSV/PDF reports; Docker Compose configuration. The frontend includes customer search, server-side filtering/sorting, profiles, persisted workflow traces, activity history, reports, and tenant settings. See [PROGRESS.md](PROGRESS.md) for limitations and verification.
+## Key features
 
-## Dataset
+- Import the supplied synthetic dataset or validate and load a compatible customer CSV into a tenant workspace.
+- Run on-demand analysis and inspect churn predictions, customer features and descriptive event graphs.
+- Optionally stream seeded synthetic events through Kafka. Validation, a replay-safe ledger and a transactional outbox support feature updates and event-triggered analysis.
+- Compare eligible retention actions using multi-criteria intervention analysis (MCIA) and inspect each score's contributions.
+- Record approval, rejection and audit history. Duplicate-protected simulated execution requires explicit approval from an authorized human.
 
-The four supplied CSVs in `data/raw/` remain unchanged. The primary dataset has 12,000 rows, 36 columns, 34 dictionary-defined input features, identifier `customer_id`, and target `churn`. No other churn dataset is included. See [dataset documentation](docs/DATASET_DOCUMENTATION.md) and run `python scripts/validate_data.py`.
+## System architecture
 
-## ML methodology and results
-
-Logistic Regression, Random Forest, and XGBoost are trained with preprocessing inside fitted sklearn pipelines. Three-fold stratified CV on the 9,600-row training split selects hyperparameters and the model. XGBoost was selected by CV ROC-AUC (0.6278). The 2,400-row supplied test split is held for final evaluation.
-
-At fixed 0.50 threshold, selected XGBoost test metrics are accuracy 0.7108, precision 0.5108, recall 0.1019, F1 0.1699, ROC-AUC 0.6475, PR-AUC 0.4181. Its recall is low. Separately, an operational threshold of 0.38 was selected from training-only out-of-fold predictions by highest F1 under an explicit 20% contact-capacity constraint. Held-out test results at 0.38: precision 0.4922, recall 0.3156, F1 0.3846, specificity 0.8667, flagged 18.63%. This remains a synthetic-data demonstration, not an operational guarantee. Full reports are in `ml/reports/`.
-
-## Architecture
-
-- **Frontend:** Streamlit, authenticated API calls, Plotly/Streamlit tables.
-- **Backend:** FastAPI, Pydantic request validation, bearer tokens, tenant-scoped services.
-- **Persistence:** SQLAlchemy 2, SQLite locally; PostgreSQL URL support; Alembic baseline in `alembic/`.
-- **ML:** scikit-learn pipelines and XGBoost, saved artifact in `ml/artifacts/`.
-- **Events/graph/actions:** seeded NHPP events over local Kafka, replay-safe SQLite ingestion and outbox, event-triggered analysis, descriptive NetworkX graphs, and report-aligned MCIA.
-
-Database entities include tenants, users, memberships, datasets, customers, events, model metadata, predictions, analysis runs, agent executions, recommendations, approvals, action executions, feedback, audit logs, and LLM usage.
-
-## Install and run locally
-
-On macOS, install OpenMP for XGBoost if needed (`brew install libomp`). Then:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
+```mermaid
+flowchart LR
+    UI[Streamlit] --> API[FastAPI]
+    API --> G[LangGraph]
+    S[Synthetic event generator] --> K[Local Kafka]
+    K --> E[Validation, ledger and outbox]
+    E --> G
+    G --> A[Detect, Diagnose, Predict, Strategy]
+    A --> R[Persistent human review]
+    API --> R
+    R -->|Authorized approval| X[Simulated execution]
+    API --> D[(Application database)]
+    E --> D
+    G --> C[(SQLite checkpoints)]
 ```
 
-Set a strong `AURA_SECRET_KEY` in `.env` before running if login sessions should survive backend restarts. Apply the database schema and validate the source files:
+| Layer | Technologies |
+| --- | --- |
+| UI and API | Streamlit, Plotly, FastAPI, Pydantic |
+| Persistence and access | SQLAlchemy, Alembic, SQLite, tenant-scoped bearer authentication |
+| Workflow and evidence | LangGraph, NetworkX |
+| Model and preprocessing | XGBoost, scikit-learn, pandas, joblib |
+| Optional streaming | Apache Kafka in KRaft mode, confluent-kafka |
+| Verification | pytest, Streamlit AppTest |
 
-```bash
-alembic upgrade head
-python scripts/validate_data.py
+See the [system architecture](docs/SYSTEM_ARCHITECTURE.md) and [execution lifecycle](docs/EXECUTION_LIFECYCLE.md).
+
+## Installation
+
+From the repository root, use native Windows x64 Python **3.14.2** and PowerShell.
+
+```powershell
+py -3.14 -m venv .venv-win
+$py = './.venv-win/Scripts/python.exe'
+& $py --version
+& $py -m pip install -r requirements-windows.lock.txt
+& $py -m pip check
 ```
 
-Train/rebuild model artifacts when desired:
+The fitted XGBoost model, trusted joblib preprocessing, feature schema and metadata are tracked in [ml/artifacts](ml/artifacts). Keep all four files together. The manual demo needs neither Java nor Kafka. See the [deployment guide](docs/DEPLOYMENT_GUIDE.md) for other platforms and the Docker Compose configuration.
 
-```bash
-python -m ml.training.train
+## Demo
+
+### Manual analysis
+
+In the API terminal, from the repository root:
+
+```powershell
+$py = './.venv-win/Scripts/python.exe'
+New-Item -ItemType Directory -Force .runtime/manual | Out-Null
+$env:AURA_DATABASE_URL = 'sqlite:///./.runtime/manual/app.sqlite'
+$env:AURA_GRAPH_CHECKPOINT_PATH = '.runtime/manual/graph.sqlite'
+$env:AURA_MODEL_PATH = 'ml/artifacts/churn-v1-xgboost.ubj'
+$env:AURA_PREDICTION_THRESHOLD = ''
+$env:AURA_LLM_PROVIDER = 'disabled'
+& $py -m alembic upgrade head
+& $py -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Run API and Streamlit in separate terminals:
+In a second PowerShell terminal, from the same root:
 
-```bash
-uvicorn backend.main:app --reload --env-file .env
-streamlit run frontend/app.py
+```powershell
+$env:AURA_API_URL = 'http://127.0.0.1:8000'
+./.venv-win/Scripts/python.exe -m streamlit run frontend/app.py --server.address 127.0.0.1
 ```
 
-Create an organization account in the UI, then choose **Load supplied AURA demonstration dataset** on the dashboard. User-uploaded customer CSVs are validated and imported to that tenant; they do not retrain the model.
+Open **http://127.0.0.1:8501**, create an organization account and select **Load supplied AURA demonstration dataset**. Open a customer profile and run an analysis. In **Retention center**, review the evidence and approve a recommendation for simulation or reject it. **History & activity** shows the recorded outcome. API docs are at **http://127.0.0.1:8000/docs**.
 
-Set `AURA_DATABASE_URL=sqlite:///./data/aura.db` for local storage. PostgreSQL can use `postgresql+psycopg://user:password@host:5432/aura`. Optional threshold settings: `AURA_CONTACT_CAPACITY_RATE` at training time (default `0.20`) and `AURA_PREDICTION_THRESHOLD` as a server-side inference override.
+The API generates a signing key when one is unset. Sign in again after restarting it, or set a private, high-entropy `AURA_SECRET_KEY` in the API terminal for stable sessions. See the [user guide](docs/USER_GUIDE.md).
 
-## API and workflow notes
+### Kafka streaming
 
-FastAPI OpenAPI documentation is available at `/docs`. Protected requests use `Authorization: Bearer <token>`. Signup creates a tenant owner. Customer analysis runs Detect → Diagnose → Predict → Strategy and pauses at a persistent LangGraph approval interrupt. Approvers can approve or reject; approval triggers an idempotent simulation after tenant, membership, and approval checks. No external system is contacted. The graph is observational/simulated; MCIA is relative utility, not churn probability, causal effect, or ROI.
+Stop the manual demo to free the default ports. Install the optional Kafka client and follow the [local Java and Kafka setup](docs/KAFKA_LOCAL_WINDOWS.md) to start a broker on `127.0.0.1:19092`.
 
-The tenant-authenticated WebSocket endpoint is `/api/events?token=<bearer-token>` and sends tenant-scoped status metadata. Streamlit currently uses HTTP refresh/polling. The PDF export is an activity summary; reports make no retention or ROI claim.
-
-Read the [AURA user guide](docs/USER_GUIDE.md) for the in-app navigation and project demonstration workflow.
-
-## Tests
-
-```bash
-python -m pytest -q
-python -m compileall -q backend frontend ml scripts tests
+```powershell
+./.venv-win/Scripts/python.exe -m pip install -r requirements-kafka.txt
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start_demo.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_demo.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/demo_status.ps1
 ```
 
-## Documentation
+The launcher provisions a demo owner and imports the synthetic data into an isolated runtime profile. Follow the [demo guide](DEMO_GUIDE.md) for sign-in, review and replay. Stop the profile after the walkthrough:
 
-- [Implementation progress](PROGRESS.md)
-- [System architecture](docs/SYSTEM_ARCHITECTURE.md)
-- [Dataset](docs/DATASET_DOCUMENTATION.md)
-- [ML methodology](docs/ML_METHODOLOGY.md)
-- [Database schema](docs/DATABASE_SCHEMA.md)
-- [API](docs/API_DOCUMENTATION.md)
-- [Security status](docs/SECURITY_DOCUMENTATION.md)
-- [Agent architecture status](docs/AGENT_ARCHITECTURE.md)
-- [Event graph](docs/DYNAMIC_GRAPH_DOCUMENTATION.md)
-- [Causal analysis status](docs/CAUSAL_ANALYSIS_DOCUMENTATION.md)
-- [MCIA](docs/MCIA_DOCUMENTATION.md)
-- [Testing](docs/TESTING_REPORT.md)
-- [Deployment](docs/DEPLOYMENT_GUIDE.md)
-
-## Docker deployment
-
-Copy `.env.example` to `.env`, set a strong `AURA_SECRET_KEY` and `POSTGRES_PASSWORD`, then run:
-
-```bash
-docker compose up --build
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/stop_demo.ps1
 ```
 
-The API container applies Alembic migrations at startup. Open Streamlit at `http://localhost:8501` and API docs at `http://localhost:8000/docs`. Docker Compose is configured but was not exercised in local verification; see [deployment notes](docs/DEPLOYMENT_GUIDE.md).
+## Machine-learning evaluation
+
+The dataset contains **12,000 synthetic records** with 34 input features, a customer identifier and a churn label. Logistic Regression, Random Forest and XGBoost were compared using three-fold stratified cross-validation on 9,600 training rows. XGBoost was selected with mean training CV ROC-AUC **0.6278**.
+
+| XGBoost on the 2,400-row held-out synthetic test split | Threshold 0.50 | Threshold 0.38 |
+| --- | ---: | ---: |
+| Precision | 0.5108 | 0.4922 |
+| Recall | 0.1019 | 0.3156 |
+| F1 | 0.1699 | 0.3846 |
+
+Held-out ROC-AUC was **0.6475** and average precision was **0.4181**. Accuracy at 0.50 was **0.7108**. The default threshold of **0.38** maximized F1 among candidates that satisfied a **20%** flagging cap on training-only out-of-fold predictions. It flagged **18.63%** of held-out records with **0.8667** specificity. See the [ML methodology](docs/ML_METHODOLOGY.md), [model comparison](ml/reports/model_comparison.csv) and [threshold evaluation](ml/reports/threshold_evaluation.json).
+
+## Testing
+
+From the repository root, use a disposable application database and separate LangGraph checkpoint file:
+
+```powershell
+$py = './.venv-win/Scripts/python.exe'
+$testRoot = ".runtime/test-$([guid]::NewGuid())"
+New-Item -ItemType Directory -Force $testRoot | Out-Null
+$env:AURA_DATABASE_URL = "sqlite:///$testRoot/app.sqlite"
+$env:AURA_GRAPH_CHECKPOINT_PATH = "$testRoot/graph.sqlite"
+$env:AURA_MODEL_PATH = 'ml/artifacts/churn-v1-xgboost.ubj'
+$env:AURA_PREDICTION_THRESHOLD = ''
+$env:AURA_LLM_PROVIDER = 'disabled'
+Remove-Item Env:AURA_TEST_KAFKA -ErrorAction SilentlyContinue
+& $py -m alembic upgrade head
+& $py -m alembic check
+& $py -m pytest -q
+```
+
+The repository preparation run passed **72 tests**, with **2 real-broker tests skipped**. To enable those tests, install `requirements-kafka.txt`, start a local test broker and set `$env:AURA_TEST_KAFKA = '127.0.0.1:19092'` before running pytest. A previous Windows run with the broker passed **74 tests**, including both integrations. See [progress and verification](PROGRESS.md) and the [testing report](docs/TESTING_REPORT.md).
+
+## Limitations
+
+- Synthetic data and simulated events limit external validity. Held-out churn recall remains low.
+- Graph evidence is descriptive and MCIA is a heuristic utility. Causal effects, retention lift and ROI remain unmeasured.
+- Execution is simulated. There is no integration with external messaging, CRM, support or billing systems.
+- Kafka evidence comes from single-machine rehearsals. Event throughput, latency and broader recovery have not been benchmarked. Docker Compose and PostgreSQL require separate verification.
+
+## Future scope
+
+- Verify clean installations across platforms and exercise PostgreSQL and container deployment.
+- Measure event throughput, processing latency and consumer lag, and extend broker and workflow recovery tests.
+- Evaluate model calibration, subgroup performance and drift. Study intervention impact with suitable data.
+- Extend security hardening, operational monitoring and authenticated UI verification.
+
+See the [implementation plan](IMPLEMENTATION_PLAN.md), [API documentation](docs/API_DOCUMENTATION.md), [dataset documentation](docs/DATASET_DOCUMENTATION.md) and [security documentation](docs/SECURITY_DOCUMENTATION.md).

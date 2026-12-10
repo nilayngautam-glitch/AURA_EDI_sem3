@@ -2,7 +2,11 @@
 
 ## Local SQLite development
 
-Use Python 3.11+, install `requirements.txt` (macOS may need `brew install libomp` for XGBoost), copy `.env.example` to `.env`, set a stable high-entropy `AURA_SECRET_KEY`, then run:
+For the verified Windows dependency versions and an isolated SQLite demo, follow the [README](../README.md#installation).
+
+On other platforms, use a native virtual environment and match the Python and ML dependency versions in [model metadata](../ml/artifacts/model_metadata.json) where possible. Install `requirements.txt` within that environment. macOS may need `brew install libomp` for XGBoost. Compatibility of the shipped joblib preprocessor needs verification on each target stack.
+
+Copy `.env.example` to `.env` and set a stable high-entropy `AURA_SECRET_KEY`. Export any custom database and checkpoint paths in the shell before running migrations. Uvicorn's `--env-file` loads application settings for the API process.
 
 ```bash
 alembic upgrade head

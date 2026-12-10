@@ -2,6 +2,13 @@
 
 Updated 2026-12-10. The November notes below retain the historical implementation and verification record.
 
+## First GitHub push preparation
+
+- Reviewed the seven original commits, local branch and refs, tracked files, and reachable Git blobs. The largest blob on `main` is the 2,109,023-byte synthetic dataset. The credential scan covered provider-token signatures, private-key markers, password and token assignments, credential URLs, emails and local user paths. Reviewed matches were configuration references, examples, synthetic records or project Git identities. The checks are heuristic.
+- Kept the local academic report off the branch and added a file-specific ignore rule because its cover contains identifying information. Expanded Git and Docker exclusions for private config, virtual environments, portable Java and Kafka, runtime state, databases and sidecars, checkpoints, logs and caches. Kept the shipped model and synthetic data available in both contexts.
+- In the existing native Windows Python environment, `python -m pip check` passed. With a disposable SQLite application database, a separate LangGraph checkpoint and the LLM disabled, `python -m alembic upgrade head` reached `0004_validated_event_receipts`, `python -m alembic check` found no new operations, dataset validation passed, and `python -m pytest -q` reported **72 passed, 2 skipped in 83.08 s**. Both skipped tests require a live Kafka broker. The recorded 74-test broker run appears below.
+- A fresh dependency installation and Docker build were outside this verification. No remote was configured during the review. **Next task** after publication approval is to configure the intended remote and verify a fresh clone against the README.
+
 ## Review Task 7 — Demonstration automation and rehearsal
 
 - Added Windows startup, workload, status and shutdown commands. Each profile uses a dedicated SQLite database, LangGraph checkpoint file, Kafka consumer groups and logs. The existing API provisions the owner and synthetic data. Windows DPAPI protects the generated credential.
