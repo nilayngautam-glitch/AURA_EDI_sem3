@@ -1,0 +1,79 @@
+{
+  "selected_model": "xgboost",
+  "selection_data": "training-only out-of-fold predictions",
+  "capacity_rate": 0.2,
+  "decision_threshold": 0.38,
+  "selection_rationale": "Selected threshold 0.38 from training-only out-of-fold predictions: highest F1 among thresholds with flagged rate <= configured 20.0% outreach capacity; ties prefer higher precision, then a higher threshold.",
+  "oof_selected_threshold_metrics": {
+    "threshold": 0.38,
+    "precision": 0.4460227272727273,
+    "recall": 0.2815638450502152,
+    "f1": 0.3452066842568162,
+    "specificity": 0.8568702290076335,
+    "false_positive_rate": 0.1431297709923664,
+    "false_negative_rate": 0.7184361549497847,
+    "flagged_rate": 0.18333333333333332,
+    "confusion_matrix": [
+      [
+        5837,
+        975
+      ],
+      [
+        2003,
+        785
+      ]
+    ]
+  },
+  "held_out_test_metrics": {
+    "threshold": 0.38,
+    "precision": 0.4813953488372093,
+    "recall": 0.296987087517934,
+    "f1": 0.3673469387755102,
+    "specificity": 0.8690546095126248,
+    "false_positive_rate": 0.13094539048737522,
+    "false_negative_rate": 0.703012912482066,
+    "flagged_rate": 0.17916666666666667,
+    "confusion_matrix": [
+      [
+        1480,
+        223
+      ],
+      [
+        490,
+        207
+      ]
+    ],
+    "brier_score": 0.19375480711460114,
+    "ranking_metrics": [
+      {
+        "capacity_rate": 0.1,
+        "k_customers": 240,
+        "precision_at_k": 0.5208333333333334,
+        "recall_at_k": 0.1793400286944046,
+        "lift_at_k": 1.7934002869440462,
+        "note": "Top-K ranking at stated capacity; not a treatment effect."
+      },
+      {
+        "capacity_rate": 0.2,
+        "k_customers": 480,
+        "precision_at_k": 0.47291666666666665,
+        "recall_at_k": 0.32568149210903874,
+        "lift_at_k": 1.6284074605451937,
+        "note": "Top-K ranking at stated capacity; not a treatment effect."
+      },
+      {
+        "capacity_rate": 0.3,
+        "k_customers": 720,
+        "precision_at_k": 0.43472222222222223,
+        "recall_at_k": 0.4490674318507891,
+        "lift_at_k": 1.4968914395026305,
+        "note": "Top-K ranking at stated capacity; not a treatment effect."
+      }
+    ]
+  },
+  "probability_calibration": {
+    "brier_score_test": 0.19375480711460114,
+    "calibrated": false,
+    "note": "Brier score reported as a calibration diagnostic; no calibration transform was fitted."
+  }
+}

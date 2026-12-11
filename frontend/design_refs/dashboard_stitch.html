@@ -1,0 +1,1577 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AURA-Shield — Command Center</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3c283b719e79a651===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#10B981',
+        'on-success': '#052E16',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FDE68A',
+        'critical': '#EF4444',
+        'on-critical': '#3C0909',
+        'critical-container': '#7F1D1D',
+        'on-critical-container': '#FECACA',
+        'electric-blue': '#3B82F6',
+        'cyan-accent': '#22D3EE',
+        'ai-purple': '#8B5CF6',
+        'light-primary': '#004AC6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#EEEFFF',
+        'light-secondary': '#00687A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#57DFFE',
+        'light-on-secondary-container': '#006172',
+        'light-tertiary': '#632ECD',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7D4CE7',
+        'light-on-tertiary-container': '#F6EDFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FF',
+        'light-on-background': '#171B27',
+        'light-surface': '#FAF9FF',
+        'light-surface-dim': '#D6D9EA',
+        'light-surface-bright': '#FAF9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3FF',
+        'light-surface-container': '#E9EDFE',
+        'light-surface-container-high': '#E4E8F8',
+        'light-surface-container-highest': '#DEE2F2',
+        'light-on-surface': '#171B27',
+        'light-surface-variant': '#DFE1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#737686',
+        'light-outline-variant': '#C3C6D7',
+        'light-inverse-surface': '#2B303C',
+        'light-inverse-on-surface': '#EDF0FF',
+        'light-inverse-primary': '#B4C5FF',
+        'dark-primary': '#B4C5FF',
+        'dark-on-primary': '#002A78',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#EEEFFF',
+        'dark-secondary': '#4CD7F6',
+        'dark-on-secondary': '#003640',
+        'dark-secondary-container': '#03B5D3',
+        'dark-on-secondary-container': '#00424E',
+        'dark-tertiary': '#D0BCFF',
+        'dark-on-tertiary': '#3C0091',
+        'dark-tertiary-container': '#7D4CE7',
+        'dark-on-tertiary-container': '#F6EDFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0E131E',
+        'dark-on-background': '#DEE2F2',
+        'dark-surface': '#0E131E',
+        'dark-surface-dim': '#0E131E',
+        'dark-surface-bright': '#343946',
+        'dark-surface-container-lowest': '#090E19',
+        'dark-surface-container-low': '#171B27',
+        'dark-surface-container': '#1B1F2B',
+        'dark-surface-container-high': '#252A36',
+        'dark-surface-container-highest': '#303541',
+        'dark-on-surface': '#DEE2F2',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C3C6D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#2C3242',
+        'dark-inverse-surface': '#DEE2F2',
+        'dark-inverse-on-surface': '#2B303C',
+        'dark-inverse-primary': '#0053DB',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary-container">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" class="fixed inset-0 bg-dark-surface-container-lowest/80 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+  <div class="min-h-[1024px] flex bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar (Fixed, Collapsible) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Top Brand & Navigation -->
+      <div class="flex flex-col">
+        <div class="h-16 px-4 flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant">
+          <a href="#dashboard" class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-9 h-9 rounded bg-dark-primary-container/20 border border-electric-blue/40 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-cyan-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+            </div>
+            <div class="sidebar-label min-w-0">
+              <div data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">AURA</div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-accent tracking-wider uppercase">RETENTION AI</div>
+            </div>
+          </a>
+          <button id="collapse-sidebar-btn" type="button" aria-label="Collapse sidebar" class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+          </button>
+          <button id="close-mobile-sidebar" type="button" aria-label="Close navigation menu" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded text-light-outline dark:text-dark-outline hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="p-3 flex flex-col gap-1">
+          <a href="#dashboard" aria-current="page" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded bg-dark-primary-container/20 text-dark-primary border border-electric-blue/30 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-cyan-accent shrink-0" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#customers" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span>
+            <span data-design-text-token="body-md" class="sidebar-label font-body text-body-md">Customers</span>
+          </a>
+          <a href="#churn-history" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">history</span>
+            <span data-design-text-token="body-md" class="sidebar-label font-body text-body-md">Churn History</span>
+          </a>
+          <a href="#causal-explorer" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="body-md" class="sidebar-label font-body text-body-md">Causal Explorer</span>
+          </a>
+          <a href="#retention-actions" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bolt</span>
+            <span data-design-text-token="body-md" class="sidebar-label font-body text-body-md">Retention Actions</span>
+          </a>
+          <a href="#agent-control" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-dark-tertiary shrink-0" aria-hidden="true">smart_toy</span>
+            <span data-design-text-token="body-md" class="sidebar-label font-body text-body-md">Agent Control Center</span>
+          </a>
+          <a href="#federated-learning" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">hub</span>
+            <span data-design-text-token="body-md" class="sidebar-label font-body text-body-md">Federated Learning</span>
+          </a>
+          <a href="#reports" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">assessment</span>
+            <span data-design-text-token="body-md" class="sidebar-label font-body text-body-md">Reports</span>
+          </a>
+          <a href="#settings" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="body-md" class="sidebar-label font-body text-body-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Workspace & User Info -->
+      <div class="p-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+        
+
+        <div class="flex items-center justify-between gap-gutter-sm px-1">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-8 h-8 rounded-full bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center font-label text-label-sm shrink-0">ER</div>
+            <div class="sidebar-label min-w-0">
+              <div data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Elena Rostova</div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline dark:text-dark-outline">Administrator</div>
+            </div>
+          </div>
+          <button type="button" aria-label="Log out" title="Log out" class="sidebar-label inline-flex items-center justify-center w-8 h-8 rounded text-light-outline dark:text-dark-outline hover:text-critical hover:bg-critical-container/20 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div id="main-wrapper" class="flex-1 min-w-0 lg:pl-64 flex flex-col min-h-[1024px] transition-transform duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 h-16 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg lg:px-page-margin flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0 shrink-0">
+          <button id="open-mobile-sidebar" type="button" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs text-body-sm">
+            
+            
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Dashboard</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm lg:gap-gutter-md shrink-0">
+          <!-- Search Bar (from Component Kit: searchbar-standard) -->
+          <form id="header-search-form" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative hidden md:flex items-center w-48 xl:w-64">
+            <span class="material-symbols-outlined text-[18px] text-light-outline dark:text-dark-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input id="header-search-input" type="search" aria-label="Search customers" placeholder="Search customers..." class="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-electric-blue focus:ring-0 focus:outline-none">
+          </form>
+
+          <!-- System Status Indicator -->
+          <div class="hidden xl:flex items-center gap-gutter-sm px-3 py-1.5 rounded-full bg-success-container/25 border border-success/30 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-success-container">All Systems Operational</span>
+          </div>
+
+          <!-- Company Label -->
+          
+
+          <!-- Notification Bell -->
+          <button type="button" aria-label="Notifications (3 unread)" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-electric-blue transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-critical text-on-critical font-label text-label-sm tabular-nums">3</span>
+          </button>
+
+          <!-- User Profile Menu -->
+          <button type="button" aria-label="User profile menu" class="inline-flex items-center gap-gutter-sm pl-1.5 pr-2.5 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-electric-blue transition-colors duration-state-change shrink-0">
+            <span class="w-6 h-6 rounded-full bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center font-label text-label-sm">ER</span>
+            <span data-design-text-token="label-lg" class="hidden sm:inline font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Elena R.</span>
+            <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-gutter-lg lg:p-page-margin flex flex-col gap-gutter-xl max-w-[1600px] w-full mx-auto">
+
+        <!-- Dashboard Welcome Section -->
+        <section aria-labelledby="command-center-heading" class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <h1 id="command-center-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Command Center</h1>
+              <span id="data-source-badge" data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-cyan-accent">Demo Dataset</span>
+              <span id="overview-status-text" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline tabular-nums">Last updated: Nov 28, 2026 · 08:49 PST</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+              Monitor customer health, identify churn risks, and orchestrate intelligent retention.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <!-- Date Range Selector -->
+            <div class="relative inline-flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline absolute left-3 pointer-events-none" aria-hidden="true">calendar_today</span>
+              <select id="global-date-range" aria-label="Select date range" class="pl-9 pr-8 py-2 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface dark:text-dark-on-surface focus:border-electric-blue focus:ring-0">
+                <option value="30d" selected>Last 30 Days</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="90d">Last 90 Days</option>
+              </select>
+            </div>
+
+            <!-- Refresh Button (from Component Kit: button-icon) -->
+            <button id="refresh-dashboard-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Refresh telemetry" title="Refresh telemetry" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-electric-blue transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+            </button>
+
+            <!-- Primary CTA (from Component Kit: button-with-icon) -->
+            <button id="scan-network-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-4 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:bg-electric-blue transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">radar</span>
+              <span id="scan-btn-label" data-design-text-token="label-lg" class="font-label text-label-lg">SCAN NETWORK</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Row of 6 KPI Cards -->
+        <section aria-label="Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-gutter-lg items-stretch">
+          <!-- KPI 1: Total Customers -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-md hover:border-electric-blue transition-colors duration-state-change">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">TOTAL CUSTOMERS</h2>
+                <p id="kpi-total-customers" data-design-text-token="display-md" class="font-display text-display-md tabular-nums text-light-on-surface dark:text-dark-on-surface mt-1">12,000</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-dark-surface-container-high text-electric-blue shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+              </span>
+            </header>
+            <div class="flex items-center gap-gutter-xs min-w-0">
+              <span class="material-symbols-outlined text-[14px] text-success shrink-0" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums shrink-0">+8.2%</span>
+              <span id="kpi-total-subtext" data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">from previous month</span>
+            </div>
+          </article>
+
+          <!-- KPI 2: Critical Risk -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-md hover:border-critical transition-colors duration-state-change">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">CRITICAL RISK</h2>
+                <p data-design-text-token="display-md" class="font-display text-display-md tabular-nums text-light-on-surface dark:text-dark-on-surface mt-1">284</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-critical-container/30 text-critical shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+              </span>
+            </header>
+            <div class="flex items-center gap-gutter-xs min-w-0">
+              <span class="w-2 h-2 rounded-full bg-critical shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-critical-container">Immediate action required</span>
+            </div>
+          </article>
+
+          <!-- KPI 3: High Risk -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-md hover:border-warning transition-colors duration-state-change">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">HIGH RISK</h2>
+                <p data-design-text-token="display-md" class="font-display text-display-md tabular-nums text-light-on-surface dark:text-dark-on-surface mt-1">1,146</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-warning-container/30 text-warning shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">warning</span>
+              </span>
+            </header>
+            <div class="flex items-center gap-gutter-xs min-w-0">
+              <span class="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container">Elevated churn signals</span>
+            </div>
+          </article>
+
+          <!-- KPI 4: Healthy Customers -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-md hover:border-success transition-colors duration-state-change">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">HEALTHY CUSTOMERS</h2>
+                <p id="kpi-healthy-customers" data-design-text-token="display-md" class="font-display text-display-md tabular-nums text-light-on-surface dark:text-dark-on-surface mt-1">9,340</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-success-container/30 text-success shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+              </span>
+            </header>
+            <div class="flex items-center gap-gutter-xs min-w-0">
+              <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-success-container tabular-nums">77.8% of portfolio</span>
+            </div>
+          </article>
+
+          <!-- KPI 5: Revenue at Risk -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-md hover:border-electric-blue transition-colors duration-state-change">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">REVENUE AT RISK</h2>
+                <p data-design-text-token="display-md" class="font-display text-display-md tabular-nums text-light-on-surface dark:text-dark-on-surface mt-1">$284,500</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-dark-surface-container-high text-cyan-accent shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+              </span>
+            </header>
+            <div class="flex items-center gap-gutter-xs min-w-0">
+              <span class="material-symbols-outlined text-[14px] text-warning shrink-0" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning tabular-nums shrink-0">+4.5%</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">from previous month</span>
+            </div>
+          </article>
+
+          <!-- KPI 6: Retention Rate -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-md hover:border-electric-blue transition-colors duration-state-change">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">RETENTION RATE</h2>
+                <p data-design-text-token="display-md" class="font-display text-display-md tabular-nums text-light-on-surface dark:text-dark-on-surface mt-1">86.4%</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-dark-surface-container-high text-success shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield</span>
+              </span>
+            </header>
+            <div class="flex items-center gap-gutter-xs min-w-0">
+              <span class="material-symbols-outlined text-[14px] text-success shrink-0" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums shrink-0">+2.1%</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">from previous month</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Main Analytics Section (2-Column: Donut + Trend) -->
+        <section aria-label="Churn Risk Analytics" class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+
+          <!-- Left: Customer Churn Risk Overview (Donut Chart) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="xl:col-span-5 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <header class="flex flex-wrap items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Churn Risk Overview</h2>
+                <p id="donut-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Distribution across 12,000 accounts (0.38 cutoff)</p>
+              </div>
+              <span id="donut-hover-readout" data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-accent tabular-nums">All Tiers</span>
+            </header>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-gutter-xl my-auto">
+              <!-- SVG Donut Chart (Circumference = 2 * pi * 70 = 439.82) -->
+              <div class="relative w-52 h-52 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 180 180" class="w-full h-full -rotate-90" role="img" aria-label="Customer churn risk donut chart">
+                  <circle cx="90" cy="90" r="70" fill="none" stroke="#252A36" stroke-width="20"></circle>
+                  <!-- Low (<0.20): 77.83% -> 342.33 -->
+                  <circle class="donut-segment cursor-pointer transition-opacity duration-state-change hover:opacity-80" data-label="Low (&lt;20%): 9,340 (77.8%)" cx="90" cy="90" r="70" fill="none" stroke="#10B981" stroke-width="20" stroke-dasharray="342.33 439.82" stroke-dashoffset="0"></circle>
+                  <!-- Medium (0.20-<0.38): 10.25% -> 45.08 -->
+                  <circle class="donut-segment cursor-pointer transition-opacity duration-state-change hover:opacity-80" data-label="Medium (20%–37%): 1,230 (10.3%)" cx="90" cy="90" r="70" fill="none" stroke="#22D3EE" stroke-width="20" stroke-dasharray="45.08 439.82" stroke-dashoffset="-342.33"></circle>
+                  <!-- High (0.38-<0.70): 9.55% -> 42.00 -->
+                  <circle class="donut-segment cursor-pointer transition-opacity duration-state-change hover:opacity-80" data-label="High (38%–69%): 1,146 (9.6%)" cx="90" cy="90" r="70" fill="none" stroke="#F59E0B" stroke-width="20" stroke-dasharray="42.00 439.82" stroke-dashoffset="-387.41"></circle>
+                  <!-- Critical (>=0.70): 2.37% -> 10.41 -->
+                  <circle class="donut-segment cursor-pointer transition-opacity duration-state-change hover:opacity-80" data-label="Critical (&gt;=70%): 284 (2.4%)" cx="90" cy="90" r="70" fill="none" stroke="#EF4444" stroke-width="20" stroke-dasharray="10.41 439.82" stroke-dashoffset="-429.41"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span id="donut-total-count" data-design-text-token="headline-lg" class="font-headline text-headline-lg tabular-nums text-light-on-surface dark:text-dark-on-surface">12,000</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline dark:text-dark-outline uppercase">Total</span>
+                </div>
+              </div>
+
+              <!-- Legend -->
+              <ul class="w-full sm:w-auto flex-1 flex flex-col gap-gutter-md">
+                <li class="flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3 h-3 rounded-sm bg-critical shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Critical (≥70%)</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm tabular-nums">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">284</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline dark:text-dark-outline w-11 text-right">2.4%</span>
+                  </div>
+                </li>
+                <li class="flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3 h-3 rounded-sm bg-warning shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">High (38–69%)</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm tabular-nums">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">1,146</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline dark:text-dark-outline w-11 text-right">9.6%</span>
+                  </div>
+                </li>
+                <li class="flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3 h-3 rounded-sm bg-cyan-accent shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Medium (20–37%)</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm tabular-nums">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">1,230</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline dark:text-dark-outline w-11 text-right">10.3%</span>
+                  </div>
+                </li>
+                <li class="flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3 h-3 rounded-sm bg-success shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Low (&lt;20%)</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm tabular-nums">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">9,340</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline dark:text-dark-outline w-11 text-right">77.8%</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Right: Churn Risk Trend (Line Chart) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="xl:col-span-7 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Churn Risk Trend</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Daily flagged accounts across risk tiers</p>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <div class="hidden sm:flex items-center gap-gutter-md text-label-sm">
+                  <span class="inline-flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="w-2.5 h-0.5 bg-critical"></span>Critical</span>
+                  <span class="inline-flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="w-2.5 h-0.5 bg-warning"></span>High</span>
+                  <span class="inline-flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="w-2.5 h-0.5 bg-cyan-accent"></span>Medium</span>
+                </div>
+                <div role="group" aria-label="Trend timeframe" class="inline-flex rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-0.5">
+                  <button type="button" data-range="7d" class="trend-filter-btn px-2.5 py-1 rounded-sm font-label text-label-sm text-light-outline dark:text-dark-outline hover:text-dark-on-surface transition-colors">7D</button>
+                  <button type="button" data-range="30d" class="trend-filter-btn px-2.5 py-1 rounded-sm font-label text-label-sm bg-dark-primary-container text-dark-on-primary-container">30D</button>
+                  <button type="button" data-range="90d" class="trend-filter-btn px-2.5 py-1 rounded-sm font-label text-label-sm text-light-outline dark:text-dark-outline hover:text-dark-on-surface transition-colors">90D</button>
+                </div>
+              </div>
+            </header>
+
+            <!-- Interactive SVG Line Chart -->
+            <div class="relative w-full">
+              <svg id="churn-trend-svg" viewBox="0 0 680 220" class="w-full h-56 overflow-visible" role="img" aria-label="Churn risk trend line chart">
+                <g class="text-label-sm fill-dark-outline" font-family="Inter, sans-serif">
+                  <line x1="42" y1="20" x2="660" y2="20" stroke="#2C3242" stroke-dasharray="3 3"></line>
+                  <text x="34" y="24" text-anchor="end">1,500</text>
+                  <line x1="42" y1="70" x2="660" y2="70" stroke="#2C3242" stroke-dasharray="3 3"></line>
+                  <text x="34" y="74" text-anchor="end">1,000</text>
+                  <line x1="42" y1="120" x2="660" y2="120" stroke="#2C3242" stroke-dasharray="3 3"></line>
+                  <text x="34" y="124" text-anchor="end">500</text>
+                  <line x1="42" y1="170" x2="660" y2="170" stroke="#2C3242"></line>
+                  <text x="34" y="174" text-anchor="end">0</text>
+                </g>
+                <g id="trend-x-labels" class="text-label-sm fill-dark-outline" font-family="Inter, sans-serif">
+                  <text x="42" y="196" text-anchor="start">Nov 01</text>
+                  <text x="196" y="196" text-anchor="middle">Nov 08</text>
+                  <text x="351" y="196" text-anchor="middle">Nov 15</text>
+                  <text x="505" y="196" text-anchor="middle">Nov 22</text>
+                  <text x="660" y="196" text-anchor="end">Nov 28</text>
+                </g>
+                <polyline id="line-medium" fill="none" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="42,60 145,56 248,64 351,54 454,50 557,52 660,47"></polyline>
+                <polyline id="line-high" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="42,74 145,68 248,71 351,62 454,59 557,61 660,55"></polyline>
+                <polyline id="line-critical" fill="none" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="42,148 145,146 248,144 351,145 454,141 557,143 660,141"></polyline>
+              </svg>
+            </div>
+          </article>
+        </section>
+
+        <!-- Revenue Analytics (Wide Card) -->
+        <section aria-label="Revenue Analytics">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Revenue at Risk</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Monthly recurring revenue exposure compared against total protected MRR</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-xl tabular-nums">
+                <div>
+                  <div data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">Monthly Recurring Revenue</div>
+                  <div data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">$2,140,000</div>
+                </div>
+                <div>
+                  <div data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">Estimated Revenue Exposure</div>
+                  <div data-design-text-token="headline-md" class="font-headline text-headline-md text-cyan-accent">$284,500 <span class="text-label-sm text-light-outline dark:text-dark-outline font-normal">(13.3%)</span></div>
+                </div>
+                <div>
+                  <div data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">Trend Comparison</div>
+                  <div data-design-text-token="label-lg" class="font-label text-label-lg text-warning">+4.5% vs prior 30d</div>
+                </div>
+              </div>
+            </header>
+
+            <!-- Modern Area + Bar Hybrid SVG Chart -->
+            <div class="w-full">
+              <svg viewBox="0 0 1120 190" class="w-full h-48 overflow-visible" role="img" aria-label="Revenue at risk over time chart">
+                <defs>
+                  <linearGradient id="revRiskGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.35"></stop>
+                    <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.0"></stop>
+                  </linearGradient>
+                </defs>
+                <g class="text-label-sm fill-dark-outline" font-family="Inter, sans-serif">
+                  <line x1="56" y1="20" x2="1100" y2="20" stroke="#2C3242" stroke-dasharray="3 3"></line>
+                  <text x="48" y="24" text-anchor="end">$350k</text>
+                  <line x1="56" y1="65" x2="1100" y2="65" stroke="#2C3242" stroke-dasharray="3 3"></line>
+                  <text x="48" y="69" text-anchor="end">$250k</text>
+                  <line x1="56" y1="110" x2="1100" y2="110" stroke="#2C3242" stroke-dasharray="3 3"></line>
+                  <text x="48" y="114" text-anchor="end">$150k</text>
+                  <line x1="56" y1="155" x2="1100" y2="155" stroke="#2C3242"></line>
+                  <text x="48" y="159" text-anchor="end">$0</text>
+                </g>
+                <g class="fill-dark-surface-container-high">
+                  <rect x="85" y="92" width="24" height="63" rx="3" class="hover:fill-electric-blue/40 transition-colors"></rect>
+                  <rect x="255" y="84" width="24" height="71" rx="3" class="hover:fill-electric-blue/40 transition-colors"></rect>
+                  <rect x="425" y="76" width="24" height="79" rx="3" class="hover:fill-electric-blue/40 transition-colors"></rect>
+                  <rect x="595" y="80" width="24" height="75" rx="3" class="hover:fill-electric-blue/40 transition-colors"></rect>
+                  <rect x="765" y="66" width="24" height="89" rx="3" class="hover:fill-electric-blue/40 transition-colors"></rect>
+                  <rect x="935" y="58" width="24" height="97" rx="3" class="hover:fill-electric-blue/40 transition-colors"></rect>
+                  <rect x="1065" y="50" width="24" height="105" rx="3" class="hover:fill-electric-blue/40 transition-colors"></rect>
+                </g>
+                <path d="M97,92 L267,84 L437,76 L607,80 L777,66 L947,58 L1077,50 L1077,155 L97,155 Z" fill="url(#revRiskGrad)"></path>
+                <polyline fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="97,92 267,84 437,76 607,80 777,66 947,58 1077,50"></polyline>
+                <g fill="#0E131E" stroke="#22D3EE" stroke-width="2">
+                  <circle cx="97" cy="92" r="4"></circle>
+                  <circle cx="267" cy="84" r="4"></circle>
+                  <circle cx="437" cy="76" r="4"></circle>
+                  <circle cx="607" cy="80" r="4"></circle>
+                  <circle cx="777" cy="66" r="4"></circle>
+                  <circle cx="947" cy="58" r="4"></circle>
+                  <circle cx="1077" cy="50" r="4"></circle>
+                </g>
+                <g class="text-label-sm fill-dark-outline" font-family="Inter, sans-serif">
+                  <text x="97" y="176" text-anchor="middle">Jun</text>
+                  <text x="267" y="176" text-anchor="middle">Jul</text>
+                  <text x="437" y="176" text-anchor="middle">Aug</text>
+                  <text x="607" y="176" text-anchor="middle">Sep</text>
+                  <text x="777" y="176" text-anchor="middle">Oct</text>
+                  <text x="947" y="176" text-anchor="middle">Nov (W1-W2)</text>
+                  <text x="1077" y="176" text-anchor="end">Current</text>
+                </g>
+              </svg>
+            </div>
+          </article>
+        </section>
+
+        <!-- Six-Agent Status Panel -->
+        <section aria-label="AI Agent Operations">
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-tertiary-container/30 text-dark-tertiary shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">psychology</span>
+                </span>
+                <div>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">AI Agent Operations</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Coordinated six-agent autonomous retention pipeline</p>
+                </div>
+              </div>
+              <a href="#agent-control" data-design-text-token="label-lg" class="font-label text-label-lg text-cyan-accent hover:underline inline-flex items-center gap-1">
+                <span>View Agent Operations</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-md items-stretch">
+              <!-- Agent 1: Detect -->
+              <div data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-ai-purple transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-tertiary-container/30 text-dark-tertiary shrink-0">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sensors</span>
+                    </span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Detect Agent</h3>
+                  </div>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container/40 text-on-success-container border border-success/40 shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Active</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Monitoring customer behavior.</p>
+              </div>
+
+              <!-- Agent 2: Diagnose -->
+              <div data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-ai-purple transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-tertiary-container/30 text-dark-tertiary shrink-0">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">troubleshoot</span>
+                    </span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Diagnose Agent</h3>
+                  </div>
+                  <span data-component-id="badge-ai" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-dark-tertiary-container/30 text-dark-tertiary border border-ai-purple/40 shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-ai-purple shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Processing</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Investigating churn causes.</p>
+              </div>
+
+              <!-- Agent 3: Predict -->
+              <div data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-ai-purple transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-tertiary-container/30 text-dark-tertiary shrink-0">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">query_stats</span>
+                    </span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Predict Agent</h3>
+                  </div>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container/40 text-on-success-container border border-success/40 shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Active</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Calculating churn probability.</p>
+              </div>
+
+              <!-- Agent 4: Strategy -->
+              <div data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-ai-purple transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-tertiary-container/30 text-dark-tertiary shrink-0">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lightbulb</span>
+                    </span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Strategy Agent</h3>
+                  </div>
+                  <span data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-dark-surface-container-high text-dark-on-surface-variant border border-dark-outline-variant shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-dark-outline shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Idle</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Generating retention recommendations.</p>
+              </div>
+
+              <!-- Agent 5: Execute -->
+              <div data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-ai-purple transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-tertiary-container/30 text-dark-tertiary shrink-0">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>
+                    </span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Execute Agent</h3>
+                  </div>
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container/40 text-on-warning-container border border-warning/40 shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Pending</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Awaiting approval for interventions.</p>
+              </div>
+
+              <!-- Agent 6: Federated Learning -->
+              <div data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-ai-purple transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-tertiary-container/30 text-dark-tertiary shrink-0">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">model_training</span>
+                    </span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Federated Learning</h3>
+                  </div>
+                  <span data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-dark-secondary-container/25 text-cyan-accent border border-cyan-accent/40 shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-accent shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Training</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Coordinating model updates.</p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Bottom Grid: Urgent Customer Action Queue + Activity & System Health -->
+        <section aria-label="Operational Queue and System Telemetry" class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Urgent Customer Action Queue (8 cols) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="xl:col-span-8 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Attention Queue</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Customers prioritized by predicted churn probability</p>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <select id="risk-filter-select" aria-label="Filter by risk level" class="px-3 py-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus:border-electric-blue focus:ring-0">
+                  <option value="all">All Risks</option>
+                  <option value="Critical">Critical (≥ 0.70)</option>
+                  <option value="High">High (0.38–0.69)</option>
+                  <option value="Medium">Medium (0.20–0.37)</option>
+                  <option value="Low">Low (&lt; 0.20)</option>
+                </select>
+                <a href="#customers" data-design-text-token="label-lg" class="font-label text-label-lg text-cyan-accent hover:underline">View All Customers</a>
+              </div>
+            </header>
+
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[1060px]">
+                <thead>
+                  <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant text-light-outline dark:text-dark-outline whitespace-nowrap">
+                    <th scope="col" class="py-3 px-3 font-label text-label-sm uppercase">
+                      <button type="button" data-sort="name" class="sort-header inline-flex items-center gap-1 hover:text-dark-on-surface">
+                        <span data-design-text-token="label-sm">Customer</span>
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">unfold_more</span>
+                      </button>
+                    </th>
+                    <th scope="col" aria-sort="descending" class="py-3 px-3 font-label text-label-sm uppercase">
+                      <button type="button" data-sort="prob" class="sort-header inline-flex items-center gap-1 text-cyan-accent">
+                        <span data-design-text-token="label-sm">Probability</span>
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_downward</span>
+                      </button>
+                    </th>
+                    <th scope="col" class="py-3 px-3 font-label text-label-sm uppercase"><span data-design-text-token="label-sm">Risk</span></th>
+                    <th scope="col" class="py-3 px-3 font-label text-label-sm uppercase"><span data-design-text-token="label-sm">Main Signal</span></th>
+                    <th scope="col" class="py-3 px-3 font-label text-label-sm uppercase"><span data-design-text-token="label-sm">Recommended Action</span></th>
+                    <th scope="col" class="py-3 px-3 text-right font-label text-label-sm uppercase"><span data-design-text-token="label-sm">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="customer-queue-body" class="divide-y divide-light-outline-variant/60 dark:divide-dark-outline-variant/60">
+                  <!-- Row 1: Apex Solutions (0.94 -> Critical) -->
+                  <tr data-id="CUST-4092" data-customer="Apex Solutions" data-risk="Critical" data-prob="0.94" data-mcia="pending" class="hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                    <td class="py-3.5 px-3">
+                      <div class="flex items-center gap-gutter-sm">
+                        <span class="w-8 h-8 rounded bg-critical-container/30 text-on-critical-container border border-critical/30 flex items-center justify-center font-label text-label-sm shrink-0">AS</span>
+                        <div>
+                          <div data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Apex Solutions</div>
+                          <div data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">CUST-4092</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3 tabular-nums">
+                      <div class="flex items-center gap-gutter-sm">
+                        <div class="w-14 h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+                          <div class="h-full bg-critical rounded-full" style="width: 94%;"></div>
+                        </div>
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-critical-container">94%</span>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3">
+                      <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-critical-container/40 text-on-critical-container border border-critical/40">
+                        <span class="w-1.5 h-1.5 rounded-full bg-critical" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm">Critical</span>
+                      </span>
+                    </td>
+                    <td class="py-3.5 px-3"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Payment failures</span></td>
+                    <td class="py-3.5 px-3"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Billing follow-up</span></td>
+                    <td class="py-3.5 px-3 text-right">
+                      <div class="inline-flex items-center justify-end gap-gutter-sm">
+                        <button type="button" data-customer-id="CUST-4092" class="causal-explorer-btn whitespace-nowrap font-label text-label-sm text-cyan-accent hover:underline">View Details</button>
+                        <button type="button" data-customer-id="CUST-4092" class="mcia-review-btn whitespace-nowrap px-2.5 py-1 rounded bg-dark-tertiary-container/30 text-dark-tertiary border border-ai-purple/40 hover:border-ai-purple font-label text-label-sm">Retention Action</button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 2: Nova Systems (0.89 -> Critical) -->
+                  <tr data-id="CUST-3817" data-customer="Nova Systems" data-risk="Critical" data-prob="0.89" data-mcia="pending" class="hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                    <td class="py-3.5 px-3">
+                      <div class="flex items-center gap-gutter-sm">
+                        <span class="w-8 h-8 rounded bg-critical-container/30 text-on-critical-container border border-critical/30 flex items-center justify-center font-label text-label-sm shrink-0">NS</span>
+                        <div>
+                          <div data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Nova Systems</div>
+                          <div data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">CUST-3817</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3 tabular-nums">
+                      <div class="flex items-center gap-gutter-sm">
+                        <div class="w-14 h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+                          <div class="h-full bg-critical rounded-full" style="width: 89%;"></div>
+                        </div>
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-critical-container">89%</span>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3">
+                      <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-critical-container/40 text-on-critical-container border border-critical/40">
+                        <span class="w-1.5 h-1.5 rounded-full bg-critical" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm">Critical</span>
+                      </span>
+                    </td>
+                    <td class="py-3.5 px-3"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Usage decline</span></td>
+                    <td class="py-3.5 px-3"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Customer outreach</span></td>
+                    <td class="py-3.5 px-3 text-right">
+                      <div class="inline-flex items-center justify-end gap-gutter-sm">
+                        <button type="button" data-customer-id="CUST-3817" class="causal-explorer-btn whitespace-nowrap font-label text-label-sm text-cyan-accent hover:underline">View Details</button>
+                        <button type="button" data-customer-id="CUST-3817" class="mcia-review-btn whitespace-nowrap px-2.5 py-1 rounded bg-dark-tertiary-container/30 text-dark-tertiary border border-ai-purple/40 hover:border-ai-purple font-label text-label-sm">Retention Action</button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 3: Vertex Labs (0.81 -> Critical, >= 0.70) -->
+                  <tr data-id="CUST-5104" data-customer="Vertex Labs" data-risk="Critical" data-prob="0.81" data-mcia="pending" class="hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                    <td class="py-3.5 px-3">
+                      <div class="flex items-center gap-gutter-sm">
+                        <span class="w-8 h-8 rounded bg-critical-container/30 text-on-critical-container border border-critical/30 flex items-center justify-center font-label text-label-sm shrink-0">VL</span>
+                        <div>
+                          <div data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Vertex Labs</div>
+                          <div data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">CUST-5104</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3 tabular-nums">
+                      <div class="flex items-center gap-gutter-sm">
+                        <div class="w-14 h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+                          <div class="h-full bg-critical rounded-full" style="width: 81%;"></div>
+                        </div>
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-critical-container">81%</span>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3">
+                      <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-critical-container/40 text-on-critical-container border border-critical/40">
+                        <span class="w-1.5 h-1.5 rounded-full bg-critical" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm">Critical</span>
+                      </span>
+                    </td>
+                    <td class="py-3.5 px-3"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Low engagement</span></td>
+                    <td class="py-3.5 px-3"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Retention offer</span></td>
+                    <td class="py-3.5 px-3 text-right">
+                      <div class="inline-flex items-center justify-end gap-gutter-sm">
+                        <button type="button" data-customer-id="CUST-5104" class="causal-explorer-btn whitespace-nowrap font-label text-label-sm text-cyan-accent hover:underline">View Details</button>
+                        <button type="button" data-customer-id="CUST-5104" class="mcia-review-btn whitespace-nowrap px-2.5 py-1 rounded bg-dark-tertiary-container/30 text-dark-tertiary border border-ai-purple/40 hover:border-ai-purple font-label text-label-sm">Retention Action</button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 4: Orion Digital (0.76 -> Critical, >= 0.70) -->
+                  <tr data-id="CUST-2941" data-customer="Orion Digital" data-risk="Critical" data-prob="0.76" data-mcia="none" class="hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                    <td class="py-3.5 px-3">
+                      <div class="flex items-center gap-gutter-sm">
+                        <span class="w-8 h-8 rounded bg-critical-container/30 text-on-critical-container border border-critical/30 flex items-center justify-center font-label text-label-sm shrink-0">OD</span>
+                        <div>
+                          <div data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Orion Digital</div>
+                          <div data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">CUST-2941</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3 tabular-nums">
+                      <div class="flex items-center gap-gutter-sm">
+                        <div class="w-14 h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+                          <div class="h-full bg-critical rounded-full" style="width: 76%;"></div>
+                        </div>
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-critical-container">76%</span>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3">
+                      <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-critical-container/40 text-on-critical-container border border-critical/40">
+                        <span class="w-1.5 h-1.5 rounded-full bg-critical" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm">Critical</span>
+                      </span>
+                    </td>
+                    <td class="py-3.5 px-3"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Subscription issues</span></td>
+                    <td class="py-3.5 px-3"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Support intervention</span></td>
+                    <td class="py-3.5 px-3 text-right">
+                      <button type="button" data-customer-id="CUST-2941" class="causal-explorer-btn whitespace-nowrap font-label text-label-sm text-cyan-accent hover:underline">View Details</button>
+                    </td>
+                  </tr>
+
+                  <!-- Row 5: Delta Networks (0.68 -> High, 0.38 to < 0.70) -->
+                  <tr data-id="CUST-6120" data-customer="Delta Networks" data-risk="High" data-prob="0.68" data-mcia="none" class="hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                    <td class="py-3.5 px-3">
+                      <div class="flex items-center gap-gutter-sm">
+                        <span class="w-8 h-8 rounded bg-warning-container/30 text-on-warning-container border border-warning/30 flex items-center justify-center font-label text-label-sm shrink-0">DN</span>
+                        <div>
+                          <div data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Delta Networks</div>
+                          <div data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">CUST-6120</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3 tabular-nums">
+                      <div class="flex items-center gap-gutter-sm">
+                        <div class="w-14 h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+                          <div class="h-full bg-warning rounded-full" style="width: 68%;"></div>
+                        </div>
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-warning">68%</span>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3">
+                      <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container/40 text-on-warning-container border border-warning/40">
+                        <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm">High</span>
+                      </span>
+                    </td>
+                    <td class="py-3.5 px-3"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Reduced activity</span></td>
+                    <td class="py-3.5 px-3"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Account review</span></td>
+                    <td class="py-3.5 px-3 text-right">
+                      <button type="button" data-customer-id="CUST-6120" class="causal-explorer-btn whitespace-nowrap font-label text-label-sm text-cyan-accent hover:underline">View Details</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Right Column: Recent Activity + System Health Summary (4 cols) -->
+          <div class="xl:col-span-4 flex flex-col gap-gutter-lg">
+
+            <!-- Recent System Activity -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+              <header>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Recent System Activity</h2>
+              </header>
+
+              <ul class="flex flex-col divide-y divide-light-outline-variant/60 dark:divide-dark-outline-variant/60">
+                <li class="py-2.5 first:pt-0 flex items-start gap-gutter-sm">
+                  <span class="w-7 h-7 rounded bg-dark-tertiary-container/30 text-dark-tertiary flex items-center justify-center shrink-0 mt-0.5">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">sensors</span>
+                  </span>
+                  <div class="flex-1 min-w-0">
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface text-pretty">Detect Agent identified unusual usage decline for Apex Solutions.</p>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline tabular-nums">2m ago</span>
+                  </div>
+                </li>
+                <li class="py-2.5 flex items-start gap-gutter-sm">
+                  <span class="w-7 h-7 rounded bg-dark-tertiary-container/30 text-dark-tertiary flex items-center justify-center shrink-0 mt-0.5">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">query_stats</span>
+                  </span>
+                  <div class="flex-1 min-w-0">
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface text-pretty">Predict Agent updated churn score for Nova Systems.</p>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline tabular-nums">9m ago</span>
+                  </div>
+                </li>
+                <li class="py-2.5 flex items-start gap-gutter-sm">
+                  <span class="w-7 h-7 rounded bg-dark-tertiary-container/30 text-dark-tertiary flex items-center justify-center shrink-0 mt-0.5">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lightbulb</span>
+                  </span>
+                  <div class="flex-1 min-w-0">
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface text-pretty">Strategy Agent generated a retention recommendation.</p>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline tabular-nums">18m ago</span>
+                  </div>
+                </li>
+                <li class="py-2.5 flex items-start gap-gutter-sm">
+                  <span class="w-7 h-7 rounded bg-success-container/30 text-success flex items-center justify-center shrink-0 mt-0.5">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
+                  </span>
+                  <div class="flex-1 min-w-0">
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface text-pretty">Human approval received for a billing intervention.</p>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline tabular-nums">34m ago</span>
+                  </div>
+                </li>
+                <li class="py-2.5 last:pb-0 flex items-start gap-gutter-sm">
+                  <span class="w-7 h-7 rounded bg-dark-primary-container/25 text-electric-blue flex items-center justify-center shrink-0 mt-0.5">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_circle</span>
+                  </span>
+                  <div class="flex-1 min-w-0">
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface text-pretty">Execute Agent completed an approved support task.</p>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline tabular-nums">1h ago</span>
+                  </div>
+                </li>
+              </ul>
+            </article>
+
+            <!-- System Health Summary -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">System Health</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">99.98% Uptime</span>
+              </header>
+
+              <ul class="flex flex-col gap-gutter-sm">
+                <li class="flex items-center justify-between py-1.5 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Backend API</span>
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-success">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    Online
+                  </span>
+                </li>
+                <li class="flex items-center justify-between py-1.5 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50">
+                  <span id="db-name-label" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Database (PostgreSQL)</span>
+                  <span id="db-status-wrap" class="inline-flex items-center gap-1.5 font-label text-label-sm text-success">
+                    <span id="db-status-dot" class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    <span id="db-status-label">Connected</span>
+                  </span>
+                </li>
+                <li class="flex items-center justify-between py-1.5 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">ML Prediction Service</span>
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-success">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    Operational
+                  </span>
+                </li>
+                <li class="flex items-center justify-between py-1.5 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">LLM Gateway</span>
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-success">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    Connected
+                  </span>
+                </li>
+                <li class="flex items-center justify-between py-1.5">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Kafka / Event Processor</span>
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-success">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    Running
+                  </span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Causal Explorer Modal -->
+  <div id="causal-explorer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" role="dialog" aria-modal="true" aria-labelledby="causal-modal-title">
+    <div class="w-full max-w-xl rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg shadow-xl">
+      <header class="flex items-start justify-between gap-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-md">
+        <div>
+          <span class="font-label text-label-sm uppercase text-cyan-accent">Causal Explorer</span>
+          <h2 id="causal-modal-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface mt-1">Customer Churn Analysis</h2>
+          <p id="causal-modal-subtitle" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline mt-0.5">CUST-0000</p>
+        </div>
+        <button id="close-causal-modal" type="button" aria-label="Close Causal Explorer" class="p-1.5 rounded text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-dark-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <div class="p-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">Churn Probability</span>
+          <div class="flex items-center gap-gutter-sm mt-1">
+            <span id="causal-modal-prob" class="font-display text-display-md tabular-nums text-light-on-surface dark:text-dark-on-surface">0%</span>
+            <span id="causal-modal-risk-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label text-label-sm">Low</span>
+          </div>
+        </div>
+        <div class="p-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">Primary Risk Driver</span>
+          <p id="causal-modal-driver" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mt-1">—</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline mb-2">Top Causal Factors</h3>
+        <ul id="causal-modal-factors" class="flex flex-col gap-gutter-sm"></ul>
+      </div>
+
+      <div>
+        <h3 class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline mb-1">Recent Customer Behavior</h3>
+        <p id="causal-modal-behavior" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+      </div>
+
+      <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <button id="causal-modal-done" type="button" class="px-4 py-2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:border-electric-blue">Close</button>
+        <a id="causal-modal-nav" href="#causal-explorer" class="px-4 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg hover:bg-electric-blue">Open Full Causal Explorer</a>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MCIA Retention Action Approval Modal -->
+  <div id="mcia-approval-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" role="dialog" aria-modal="true" aria-labelledby="mcia-modal-title">
+    <div class="w-full max-w-xl rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg shadow-xl">
+      <header class="flex items-start justify-between gap-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-md">
+        <div>
+          <span class="font-label text-label-sm uppercase text-dark-tertiary">MCIA Retention Action</span>
+          <h2 id="mcia-modal-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface mt-1">Pending Human Approval</h2>
+          <p id="mcia-modal-subtitle" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline mt-0.5">CUST-0000</p>
+        </div>
+        <button id="close-mcia-modal" type="button" aria-label="Close MCIA Approval Modal" class="p-1.5 rounded text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-dark-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="flex flex-col gap-gutter-md">
+        <div class="p-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline">Proposed Intervention</span>
+          <p id="mcia-modal-intervention" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mt-1">—</p>
+        </div>
+
+        <div>
+          <h3 class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline mb-1">MCIA Recommendation</h3>
+          <p id="mcia-modal-recommendation" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface"></p>
+        </div>
+
+        <div>
+          <h3 class="font-label text-label-sm uppercase text-light-outline dark:text-dark-outline mb-1">Causal Rationale</h3>
+          <p id="mcia-modal-rationale" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+        </div>
+
+        <div class="p-gutter-sm rounded bg-warning-container/20 border border-warning/40 flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-warning shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Human-in-the-loop safeguard: No retention intervention is executed until an authorized operator approves this recommendation.
+          </p>
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <button id="mcia-reject-btn" type="button" class="px-4 py-2 rounded bg-critical-container/40 text-on-critical-container border border-critical/40 font-label text-label-lg hover:bg-critical-container/60">Reject</button>
+        <button id="mcia-approve-btn" type="button" class="px-4 py-2 rounded bg-success-container text-on-success-container font-label text-label-lg hover:opacity-90">Approve &amp; Execute</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Interactive Dashboard Behavior -->
+  <script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const mainWrapper = document.getElementById('main-wrapper');
+      const backdrop = document.getElementById('mobile-backdrop');
+      const openMobileBtn = document.getElementById('open-mobile-sidebar');
+      const closeMobileBtn = document.getElementById('close-mobile-sidebar');
+      const collapseBtn = document.getElementById('collapse-sidebar-btn');
+
+      // Mobile Drawer
+      function openMobileDrawer() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeMobileDrawer() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      if (openMobileBtn) openMobileBtn.addEventListener('click', openMobileDrawer);
+      if (closeMobileBtn) closeMobileBtn.addEventListener('click', closeMobileDrawer);
+      if (backdrop) backdrop.addEventListener('click', closeMobileDrawer);
+
+      // Desktop Sidebar Collapse
+      let isCollapsed = false;
+      if (collapseBtn) {
+        collapseBtn.addEventListener('click', function () {
+          isCollapsed = !isCollapsed;
+          sidebar.classList.toggle('lg:w-64', !isCollapsed);
+          sidebar.classList.toggle('lg:w-20', isCollapsed);
+          mainWrapper.classList.toggle('lg:pl-64', !isCollapsed);
+          mainWrapper.classList.toggle('lg:pl-20', isCollapsed);
+          sidebar.querySelectorAll('.sidebar-label').forEach(function (el) {
+            el.classList.toggle('lg:hidden', isCollapsed);
+          });
+        });
+      }
+
+      // Operational Risk Classification (decimal 0..1)
+      // Low: < 0.20 | Medium: 0.20 to < 0.38 | High: 0.38 to < 0.70 | Critical: >= 0.70
+      function classifyRisk(prob) {
+        if (prob >= 0.70) return { label: 'Critical', badgeClass: 'bg-critical-container/40 text-on-critical-container border border-critical/40' };
+        if (prob >= 0.38) return { label: 'High', badgeClass: 'bg-warning-container/40 text-on-warning-container border border-warning/40' };
+        if (prob >= 0.20) return { label: 'Medium', badgeClass: 'bg-warning-container/25 text-warning border border-warning/30' };
+        return { label: 'Low', badgeClass: 'bg-success-container/40 text-on-success-container border border-success/40' };
+      }
+
+      // SQLAlchemy Database Status Helper (PostgreSQL / SQLite + Connected / Connecting / Disconnected / Error)
+      function setDatabaseStatus(engine, state) {
+        const dbNameEl = document.getElementById('db-name-label');
+        const dbWrapEl = document.getElementById('db-status-wrap');
+        const dbDotEl = document.getElementById('db-status-dot');
+        const dbLabelEl = document.getElementById('db-status-label');
+        if (dbNameEl && engine) {
+          dbNameEl.textContent = 'Database (' + engine + ')';
+        }
+        if (!dbWrapEl || !dbDotEl || !dbLabelEl) return;
+
+        dbWrapEl.classList.remove('text-success', 'text-warning', 'text-on-critical-container', 'text-light-outline', 'dark:text-dark-outline');
+        dbDotEl.classList.remove('bg-success', 'bg-warning', 'bg-critical', 'bg-dark-outline');
+
+        if (state === 'Connected') {
+          dbWrapEl.classList.add('text-success');
+          dbDotEl.classList.add('bg-success');
+        } else if (state === 'Connecting') {
+          dbWrapEl.classList.add('text-warning');
+          dbDotEl.classList.add('bg-warning');
+        } else if (state === 'Error') {
+          dbWrapEl.classList.add('text-on-critical-container');
+          dbDotEl.classList.add('bg-critical');
+        } else {
+          dbWrapEl.classList.add('text-light-outline', 'dark:text-dark-outline');
+          dbDotEl.classList.add('bg-dark-outline');
+        }
+        dbLabelEl.textContent = state;
+      }
+
+      // Connect to GET /api/dashboard/overview with loading, error, and demo-vs-production distinction
+      const dataSourceBadge = document.getElementById('data-source-badge');
+      const overviewStatusText = document.getElementById('overview-status-text');
+      const kpiTotalCustomers = document.getElementById('kpi-total-customers');
+      const donutTotalCount = document.getElementById('donut-total-count');
+
+      function fetchDashboardOverview() {
+        if (overviewStatusText) overviewStatusText.textContent = 'Loading telemetry from /api/dashboard/overview...';
+        setDatabaseStatus('PostgreSQL', 'Connecting');
+
+        fetch('/api/dashboard/overview', { headers: { 'Accept': 'application/json' } })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (payload) {
+            const total = payload && typeof payload.total_customers === 'number'
+              ? payload.total_customers
+              : (payload && payload.kpis && typeof payload.kpis.total_customers === 'number' ? payload.kpis.total_customers : null);
+            const isDemo = Boolean(payload && (payload.is_demo || payload.data_mode === 'demo'));
+            const dbEngine = (payload && payload.database && payload.database.dialect && payload.database.dialect.toLowerCase().includes('sqlite'))
+              ? 'SQLite'
+              : 'PostgreSQL';
+            const dbConnected = payload && payload.database && typeof payload.database.connected === 'boolean'
+              ? payload.database.connected
+              : true;
+
+            if (total !== null) {
+              const formatted = total.toLocaleString();
+              if (kpiTotalCustomers) kpiTotalCustomers.textContent = formatted;
+              if (donutTotalCount) donutTotalCount.textContent = formatted;
+            }
+            if (dataSourceBadge) {
+              dataSourceBadge.textContent = isDemo ? 'Demo Dataset' : 'Production Tenant';
+            }
+            setDatabaseStatus(dbEngine, dbConnected ? 'Connected' : 'Disconnected');
+            if (overviewStatusText) overviewStatusText.textContent = 'Synced via /api/dashboard/overview';
+          })
+          .catch(function () {
+            if (dataSourceBadge) dataSourceBadge.textContent = 'Demo Dataset (API Offline)';
+            if (kpiTotalCustomers) kpiTotalCustomers.textContent = '12,000';
+            if (donutTotalCount) donutTotalCount.textContent = '12,000';
+            setDatabaseStatus('PostgreSQL / SQLite', 'Disconnected');
+            if (overviewStatusText) overviewStatusText.textContent = 'API unavailable · Showing 12,000 demo dataset';
+          });
+      }
+
+      fetchDashboardOverview();
+      const refreshBtn = document.getElementById('refresh-dashboard-btn');
+      if (refreshBtn) refreshBtn.addEventListener('click', fetchDashboardOverview);
+
+      // Donut Chart Hover Readout
+      const donutReadout = document.getElementById('donut-hover-readout');
+      document.querySelectorAll('.donut-segment').forEach(function (seg) {
+        seg.addEventListener('mouseenter', function () {
+          if (donutReadout) donutReadout.textContent = seg.getAttribute('data-label') || 'All Tiers';
+        });
+        seg.addEventListener('mouseleave', function () {
+          if (donutReadout) donutReadout.textContent = 'All Tiers';
+        });
+      });
+
+      // Churn Trend 7D / 30D / 90D Toggle
+      const trendData = {
+        '7d': {
+          labels: ['Nov 22', 'Nov 23', 'Nov 25', 'Nov 26', 'Nov 28'],
+          medium: '42,54 145,51 248,53 351,49 454,48 557,46 660,47',
+          high: '42,61 145,60 248,58 351,59 454,56 557,57 660,55',
+          critical: '42,143 145,142 248,144 351,141 454,142 557,140 660,141'
+        },
+        '30d': {
+          labels: ['Nov 01', 'Nov 08', 'Nov 15', 'Nov 22', 'Nov 28'],
+          medium: '42,60 145,56 248,64 351,54 454,50 557,52 660,47',
+          high: '42,74 145,68 248,71 351,62 454,59 557,61 660,55',
+          critical: '42,148 145,146 248,144 351,145 454,141 557,143 660,141'
+        },
+        '90d': {
+          labels: ['Sep 01', 'Sep 22', 'Oct 14', 'Nov 05', 'Nov 28'],
+          medium: '42,78 145,72 248,66 351,60 454,58 557,53 660,47',
+          high: '42,88 145,84 248,77 351,70 454,65 557,60 660,55',
+          critical: '42,154 145,151 248,149 351,147 454,145 557,143 660,141'
+        }
+      };
+
+      document.querySelectorAll('.trend-filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const range = btn.getAttribute('data-range');
+          const d = trendData[range];
+          if (!d) return;
+          document.querySelectorAll('.trend-filter-btn').forEach(function (b) {
+            b.classList.remove('bg-dark-primary-container', 'text-dark-on-primary-container');
+            b.classList.add('text-light-outline', 'dark:text-dark-outline');
+          });
+          btn.classList.add('bg-dark-primary-container', 'text-dark-on-primary-container');
+          btn.classList.remove('text-light-outline', 'dark:text-dark-outline');
+          document.getElementById('line-medium').setAttribute('points', d.medium);
+          document.getElementById('line-high').setAttribute('points', d.high);
+          document.getElementById('line-critical').setAttribute('points', d.critical);
+          const xTexts = document.getElementById('trend-x-labels').querySelectorAll('text');
+          d.labels.forEach(function (lbl, idx) {
+            if (xTexts[idx]) xTexts[idx].textContent = lbl;
+          });
+        });
+      });
+
+      // Search & Risk Filter for Customer Queue (using exact threshold classification)
+      const searchInput = document.getElementById('header-search-input');
+      const riskSelect = document.getElementById('risk-filter-select');
+      const queueBody = document.getElementById('customer-queue-body');
+
+      function filterRows() {
+        if (!queueBody) return;
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const risk = riskSelect ? riskSelect.value : 'all';
+        queueBody.querySelectorAll('tr').forEach(function (row) {
+          const name = (row.getAttribute('data-customer') || '').toLowerCase();
+          const cid = (row.getAttribute('data-id') || '').toLowerCase();
+          const prob = Number(row.getAttribute('data-prob') || 0);
+          const rowRisk = classifyRisk(prob).label;
+          const matchQuery = !query || name.includes(query) || cid.includes(query);
+          const matchRisk = risk === 'all' || rowRisk === risk;
+          row.classList.toggle('hidden', !(matchQuery && matchRisk));
+        });
+      }
+      if (searchInput) searchInput.addEventListener('input', filterRows);
+      if (riskSelect) riskSelect.addEventListener('change', filterRows);
+
+      // Table Sorting
+      let sortAsc = false;
+      document.querySelectorAll('.sort-header').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!queueBody) return;
+          const key = btn.getAttribute('data-sort');
+          sortAsc = !sortAsc;
+          const rows = Array.from(queueBody.querySelectorAll('tr'));
+          rows.sort(function (a, b) {
+            if (key === 'prob') {
+              const pa = Number(a.getAttribute('data-prob'));
+              const pb = Number(b.getAttribute('data-prob'));
+              return sortAsc ? pa - pb : pb - pa;
+            }
+            const na = a.getAttribute('data-customer') || '';
+            const nb = b.getAttribute('data-customer') || '';
+            return sortAsc ? na.localeCompare(nb) : nb.localeCompare(na);
+          });
+          rows.forEach(function (r) { queueBody.appendChild(r); });
+        });
+      });
+
+      // Causal Explorer & MCIA Retention Action Data
+      const customerDetailsMap = {
+        'CUST-4092': {
+          driver: 'Payment failures',
+          factors: ['3 consecutive invoice payment failures (+42%)', 'Support ticket escalation unresolved 6 days (+28%)', 'Admin seat logins down 55% WoW (+24%)'],
+          behavior: 'Billing retry failed twice this week; primary workspace owner has not logged in since Tuesday.',
+          intervention: 'Billing follow-up + 14-day grace period',
+          recommendation: 'Issue a 14-day billing grace period and schedule an account-executive outreach call.',
+          rationale: 'Causal model attributes 70% of churn risk to involuntary payment friction rather than product dissatisfaction.'
+        },
+        'CUST-3817': {
+          driver: 'Usage decline',
+          factors: ['API call volume dropped 64% over 14 days (+48%)', '2 team seats deactivated (+24%)', 'Feature adoption score fell below 0.35 (+17%)'],
+          behavior: 'Core automation pipelines paused after integration token expiration.',
+          intervention: 'Customer outreach + technical onboarding check-in',
+          recommendation: 'Trigger a solutions-engineer health check to restore the paused integration workflow.',
+          rationale: 'Restoring the primary API pipeline historically reduces 30-day churn probability by 44% for similar accounts.'
+        },
+        'CUST-5104': {
+          driver: 'Low engagement',
+          factors: ['Weekly active users down 49% (+39%)', 'Executive sponsor changed (+23%)', 'Zero report exports in 21 days (+19%)'],
+          behavior: 'New stakeholder assigned last month with no completed onboarding session.',
+          intervention: 'Retention offer + executive QBR',
+          recommendation: 'Offer a complimentary QBR and 20% quarterly renewal credit conditional on onboarding session.',
+          rationale: 'Champion turnover without executive alignment is the strongest predictor of non-renewal in this segment.'
+        },
+        'CUST-2941': {
+          driver: 'Subscription issues',
+          factors: ['Seat-tier downgrade inquiry (+34%)', '2 billing support tickets (+25%)', 'Session duration down 31% (+17%)'],
+          behavior: 'Requested pricing comparison for Basic tier during recent support chat.'
+        },
+        'CUST-6120': {
+          driver: 'Reduced activity',
+          factors: ['Login frequency down 28% (+31%)', 'No new workflows created in 30 days (+22%)', 'Approaching annual renewal (+15%)'],
+          behavior: 'Steady baseline usage from 3 power users, but broader team adoption has stalled.'
+        }
+      };
+
+      // Causal Explorer Modal
+      const causalModal = document.getElementById('causal-explorer-modal');
+      function openCausalModal(customerId) {
+        const row = queueBody ? queueBody.querySelector('tr[data-id="' + customerId + '"]') : null;
+        if (!row || !causalModal) return;
+        const name = row.getAttribute('data-customer') || customerId;
+        const prob = Number(row.getAttribute('data-prob') || 0);
+        const riskInfo = classifyRisk(prob);
+        const info = customerDetailsMap[customerId] || {
+          driver: 'Behavioral shift',
+          factors: ['Engagement decline detected'],
+          behavior: 'Recent telemetry indicates reduced product activity.'
+        };
+
+        document.getElementById('causal-modal-title').textContent = name;
+        document.getElementById('causal-modal-subtitle').textContent = customerId + ' · Causal Explorer';
+        document.getElementById('causal-modal-prob').textContent = Math.round(prob * 100) + '%';
+        const badge = document.getElementById('causal-modal-risk-badge');
+        badge.textContent = riskInfo.label;
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label text-label-sm ' + riskInfo.badgeClass;
+        document.getElementById('causal-modal-driver').textContent = info.driver;
+        document.getElementById('causal-modal-behavior').textContent = info.behavior;
+        document.getElementById('causal-modal-nav').setAttribute('href', '#causal-explorer?customer=' + encodeURIComponent(customerId));
+
+        const list = document.getElementById('causal-modal-factors');
+        list.innerHTML = '';
+        info.factors.forEach(function (f) {
+          const li = document.createElement('li');
+          li.className = 'px-3 py-2 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface';
+          li.textContent = f;
+          list.appendChild(li);
+        });
+
+        causalModal.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.causal-explorer-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openCausalModal(btn.getAttribute('data-customer-id'));
+        });
+      });
+      ['close-causal-modal', 'causal-modal-done'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el && causalModal) el.addEventListener('click', function () { causalModal.classList.add('hidden'); });
+      });
+
+      // MCIA Retention Action Approval Modal
+      const mciaModal = document.getElementById('mcia-approval-modal');
+      let activeMciaCustomerId = null;
+
+      function openMciaModal(customerId) {
+        const row = queueBody ? queueBody.querySelector('tr[data-id="' + customerId + '"]') : null;
+        if (!row || !mciaModal) return;
+        activeMciaCustomerId = customerId;
+        const name = row.getAttribute('data-customer') || customerId;
+        const info = customerDetailsMap[customerId] || {};
+
+        document.getElementById('mcia-modal-title').textContent = 'Review MCIA Action · ' + name;
+        document.getElementById('mcia-modal-subtitle').textContent = customerId + ' · Status: ' + (row.getAttribute('data-mcia') || 'pending');
+        document.getElementById('mcia-modal-intervention').textContent = info.intervention || 'Targeted retention outreach';
+        document.getElementById('mcia-modal-recommendation').textContent = info.recommendation || 'Execute personalized retention workflow.';
+        document.getElementById('mcia-modal-rationale').textContent = info.rationale || 'Recommended based on causal churn drivers.';
+
+        mciaModal.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.mcia-review-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openMciaModal(btn.getAttribute('data-customer-id'));
+        });
+      });
+
+      function resolveMciaAction(decision) {
+        if (!activeMciaCustomerId || !queueBody) return;
+        const row = queueBody.querySelector('tr[data-id="' + activeMciaCustomerId + '"]');
+        if (row) {
+          row.setAttribute('data-mcia', decision);
+          const btn = row.querySelector('.mcia-review-btn');
+          if (btn) {
+            btn.textContent = decision === 'approved' ? 'Approved' : 'Rejected';
+            btn.className = decision === 'approved'
+              ? 'mcia-review-btn px-2.5 py-1 rounded bg-success-container/40 text-on-success-container border border-success/40 font-label text-label-sm'
+              : 'mcia-review-btn px-2.5 py-1 rounded bg-critical-container/40 text-on-critical-container border border-critical/40 font-label text-label-sm';
+          }
+        }
+        if (mciaModal) mciaModal.classList.add('hidden');
+      }
+
+      const approveBtn = document.getElementById('mcia-approve-btn');
+      const rejectBtn = document.getElementById('mcia-reject-btn');
+      const closeMciaBtn = document.getElementById('close-mcia-modal');
+      if (approveBtn) approveBtn.addEventListener('click', function () { resolveMciaAction('approved'); });
+      if (rejectBtn) rejectBtn.addEventListener('click', function () { resolveMciaAction('rejected'); });
+      if (closeMciaBtn && mciaModal) closeMciaBtn.addEventListener('click', function () { mciaModal.classList.add('hidden'); });
+
+      // Scan Network Interactive State
+      const scanBtn = document.getElementById('scan-network-btn');
+      const scanLabel = document.getElementById('scan-btn-label');
+      if (scanBtn && scanLabel) {
+        scanBtn.addEventListener('click', function () {
+          scanBtn.disabled = true;
+          scanLabel.textContent = 'SCANNING...';
+          setTimeout(function () {
+            scanLabel.textContent = 'SCAN COMPLETE';
+            setTimeout(function () {
+              scanLabel.textContent = 'SCAN NETWORK';
+              scanBtn.disabled = false;
+            }, 1400);
+          }, 900);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,134 @@
+{
+  "model_version": "churn-v1",
+  "selected_model": "xgboost",
+  "selection_rule": "highest stratified training-only cross-validation ROC-AUC",
+  "threshold": 0.38,
+  "threshold_selection": {
+    "capacity_rate": 0.2,
+    "method": "highest F1 among OOF thresholds within capacity; ties prefer precision then higher threshold",
+    "rationale": "Selected threshold 0.38 from training-only out-of-fold predictions: highest F1 among thresholds with flagged rate <= configured 20.0% outreach capacity; ties prefer higher precision, then a higher threshold."
+  },
+  "selected_metrics": {
+    "model": "xgboost",
+    "accuracy": 0.7116666666666667,
+    "precision": 0.518796992481203,
+    "recall": 0.09899569583931134,
+    "f1": 0.16626506024096385,
+    "roc_auc": 0.6535420234862775,
+    "pr_auc": 0.42789702001445157,
+    "threshold": 0.5,
+    "validation_roc_auc": 0.6280499013661647
+  },
+  "threshold_test_metrics": {
+    "threshold": 0.38,
+    "precision": 0.4813953488372093,
+    "recall": 0.296987087517934,
+    "f1": 0.3673469387755102,
+    "specificity": 0.8690546095126248,
+    "false_positive_rate": 0.13094539048737522,
+    "false_negative_rate": 0.703012912482066,
+    "flagged_rate": 0.17916666666666667,
+    "confusion_matrix": [
+      [
+        1480,
+        223
+      ],
+      [
+        490,
+        207
+      ]
+    ],
+    "brier_score": 0.19375480711460114,
+    "ranking_metrics": [
+      {
+        "capacity_rate": 0.1,
+        "k_customers": 240,
+        "precision_at_k": 0.5208333333333334,
+        "recall_at_k": 0.1793400286944046,
+        "lift_at_k": 1.7934002869440462,
+        "note": "Top-K ranking at stated capacity; not a treatment effect."
+      },
+      {
+        "capacity_rate": 0.2,
+        "k_customers": 480,
+        "precision_at_k": 0.47291666666666665,
+        "recall_at_k": 0.32568149210903874,
+        "lift_at_k": 1.6284074605451937,
+        "note": "Top-K ranking at stated capacity; not a treatment effect."
+      },
+      {
+        "capacity_rate": 0.3,
+        "k_customers": 720,
+        "precision_at_k": 0.43472222222222223,
+        "recall_at_k": 0.4490674318507891,
+        "lift_at_k": 1.4968914395026305,
+        "note": "Top-K ranking at stated capacity; not a treatment effect."
+      }
+    ]
+  },
+  "validation": {
+    "logistic_regression": {
+      "cv_roc_auc": 0.6171388914292567,
+      "best_params": {
+        "classifier__C": 0.1
+      }
+    },
+    "random_forest": {
+      "cv_roc_auc": 0.6150766342415982,
+      "best_params": {
+        "classifier__max_depth": null,
+        "classifier__min_samples_leaf": 4
+      }
+    },
+    "xgboost": {
+      "cv_roc_auc": 0.6280499013661647,
+      "best_params": {
+        "classifier__max_depth": 3,
+        "classifier__min_child_weight": 4
+      }
+    }
+  },
+  "trained_at_utc": "2026-12-05T06:49:54.314896+00:00",
+  "features": [
+    "age",
+    "gender",
+    "location",
+    "customer_segment",
+    "tenure_months",
+    "contract_type",
+    "subscription_plan",
+    "monthly_charges",
+    "total_charges",
+    "payment_method",
+    "auto_payment",
+    "days_to_renewal",
+    "login_frequency_30d",
+    "avg_session_duration",
+    "feature_usage_rate",
+    "usage_change_30d",
+    "last_activity_days",
+    "active_days_30d",
+    "transactions_30d",
+    "support_tickets_30d",
+    "unresolved_tickets",
+    "avg_resolution_time",
+    "complaint_count_30d",
+    "service_downtime_hours",
+    "api_error_rate",
+    "payment_failures_90d",
+    "days_payment_overdue",
+    "billing_disputes",
+    "refund_requests",
+    "renewal_friction",
+    "satisfaction_score",
+    "nps_score",
+    "feedback_sentiment",
+    "complaint_severity"
+  ],
+  "python": "3.13.7",
+  "pandas": "3.1.1",
+  "numpy": "2.5.4",
+  "scikit_learn": "1.9.1",
+  "xgboost": "3.4.1",
+  "joblib": "1.6.0"
+}

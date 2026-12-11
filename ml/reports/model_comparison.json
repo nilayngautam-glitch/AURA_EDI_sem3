@@ -1,0 +1,35 @@
+[
+  {
+    "model":"logistic_regression",
+    "accuracy":0.58625,
+    "precision":0.3647166362,
+    "recall":0.5724533716,
+    "f1":0.445561139,
+    "roc_auc":0.6205986398,
+    "pr_auc":0.4053307037,
+    "threshold":0.5,
+    "validation_roc_auc":0.6171388914
+  },
+  {
+    "model":"random_forest",
+    "accuracy":0.705,
+    "precision":0.472361809,
+    "recall":0.1348637016,
+    "f1":0.2098214286,
+    "roc_auc":0.6285144538,
+    "pr_auc":0.3933070068,
+    "threshold":0.5,
+    "validation_roc_auc":0.6150766342
+  },
+  {
+    "model":"xgboost",
+    "accuracy":0.7116666667,
+    "precision":0.5187969925,
+    "recall":0.0989956958,
+    "f1":0.1662650602,
+    "roc_auc":0.6535420235,
+    "pr_auc":0.42789702,
+    "threshold":0.5,
+    "validation_roc_auc":0.6280499014
+  }
+]

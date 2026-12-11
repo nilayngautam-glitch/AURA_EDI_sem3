@@ -1,0 +1,21 @@
+feature,importance
+cat__complaint_severity_High,0.05526394
+cat__contract_type_Two year,0.0418462
+num__unresolved_tickets,0.033502847
+num__complaint_count_30d,0.032852434
+num__last_activity_days,0.027488977
+num__satisfaction_score,0.027056517
+cat__subscription_plan_Basic,0.026357299
+num__nps_score,0.025915574
+num__support_tickets_30d,0.023935448
+cat__auto_payment_No,0.02382903
+num__usage_change_30d,0.021989364
+num__login_frequency_30d,0.020841163
+num__monthly_charges,0.018956779
+num__active_days_30d,0.018711345
+num__tenure_months,0.01829652
+num__days_to_renewal,0.017742457
+cat__location_Hyderabad,0.017481733
+cat__auto_payment_Yes,0.017462349
+num__billing_disputes,0.017421942
+cat__subscription_plan_Premium,0.017328762

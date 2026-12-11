@@ -1,0 +1,298 @@
+/* AURA Command Center — Stitch Dark Obsidian Theme */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --aura-bg: #0E131E;
+  --aura-surface-lowest: #090E19;
+  --aura-surface-low: #171B27;
+  --aura-surface: #1B1F2B;
+  --aura-surface-high: #252A36;
+  --aura-border: #2C3242;
+  --aura-text: #DEE2F2;
+  --aura-text-muted: #8D90A0;
+  --aura-blue: #3B82F6;
+  --aura-cyan: #22D3EE;
+  --aura-purple: #8B5CF6;
+  --aura-green: #10B981;
+  --aura-amber: #F59E0B;
+  --aura-red: #EF4444;
+}
+
+/* Hide Streamlit's default top bar (Deploy / menu), multipage nav, and style-only spacing containers */
+[data-testid="stSidebarNav"],
+header[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+.stDeployButton,
+#MainMenu {
+  display: none !important;
+  height: 0 !important;
+}
+
+[data-testid="stElementContainer"]:has(style:only-child),
+[data-testid="stElementContainer"]:has([data-testid="stMarkdownContainer"] > style:only-child),
+[data-testid="stElementContainer"]:empty {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 0 !important;
+}
+
+.st-key-aura_top_header {
+  border-bottom: 1px solid var(--aura-border) !important;
+  padding-top: 2px !important;
+  padding-bottom: 12px !important;
+  margin-bottom: 14px !important;
+}
+
+/* Header Search Input with Magnifying Glass Icon */
+[class*="st-key-header_customer_search_"] div[data-baseweb="input"] > div {
+  background-color: #171B27 !important;
+  border: 1px solid #2C3242 !important;
+  border-radius: 8px !important;
+  min-height: 38px !important;
+  transition: border-color 150ms ease-out !important;
+}
+
+[class*="st-key-header_customer_search_"] div[data-baseweb="input"] > div:hover,
+[class*="st-key-header_customer_search_"] div[data-baseweb="input"] > div:focus-within {
+  border-color: #3B82F6 !important;
+}
+
+[class*="st-key-header_customer_search_"] div[data-baseweb="input"] input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%238D90A0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: 12px center !important;
+  background-size: 15px 15px !important;
+  padding-left: 36px !important;
+  font-size: 13.5px !important;
+  color: #DEE2F2 !important;
+}
+
+/* Header Notification Bell Button + Red Count Badge */
+[class*="st-key-header_notif_btn_"] button {
+  position: relative !important;
+  background-color: #171B27 !important;
+  border: 1px solid #2C3242 !important;
+  border-radius: 8px !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  padding: 0 !important;
+  margin-left: auto !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%23DEE2F2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9'/%3E%3Cpath d='M13.73 21a2 2 0 0 1-3.46 0'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: 17px 17px !important;
+  overflow: visible !important;
+}
+
+[class*="st-key-header_notif_btn_"] button:hover {
+  border-color: #3B82F6 !important;
+  background-color: #1B2130 !important;
+}
+
+[class*="st-key-header_notif_btn_active_"] button [data-testid="stMarkdownContainer"] p {
+  position: absolute !important;
+  top: -6px !important;
+  right: -6px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 5px !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  background: #EF4444 !important;
+  color: #FFFFFF !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 18px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 0 0 2px #0E131E !important;
+}
+
+[class*="st-key-header_notif_btn_empty_"] button [data-testid="stMarkdownContainer"] {
+  display: none !important;
+}
+
+.aura-header-health,
+.aura-header-user {
+  transition: transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
+}
+
+.aura-header-health:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.20);
+}
+
+.aura-header-user:hover {
+  border-color: #3B82F6 !important;
+  background-color: #1B2130 !important;
+}
+
+html, body, [data-testid="stAppViewContainer"], .stApp {
+  background-color: var(--aura-bg) !important;
+  color: var(--aura-text) !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+.block-container {
+  max-width: 1600px !important;
+  padding-top: 0.4rem !important;
+  padding-bottom: 2.5rem !important;
+}
+
+[data-testid="stSidebar"] {
+  background-color: var(--aura-surface-lowest) !important;
+  border-right: 1px solid var(--aura-border) !important;
+}
+
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] span {
+  color: var(--aura-text) !important;
+}
+
+/* Hide radio circles in sidebar nav so items look like clean Stitch nav pills */
+[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {
+  display: none !important;
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label {
+  width: 100% !important;
+  padding: 9px 12px !important;
+  border-radius: 8px !important;
+  margin-bottom: 2px !important;
+  border: 1px solid transparent !important;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out !important;
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+  background-color: var(--aura-surface) !important;
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"],
+[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+  background-color: rgba(37, 99, 235, 0.20) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  color: #B4C5FF !important;
+  font-weight: 600 !important;
+}
+
+/* Stitch-styled KPI metric cards */
+[data-testid="stMetric"] {
+  background-color: var(--aura-surface) !important;
+  border: 1px solid var(--aura-border) !important;
+  border-radius: 12px !important;
+  padding: 18px 20px !important;
+  min-height: 136px !important;
+  transition: border-color 150ms ease-out !important;
+}
+
+[data-testid="stMetric"]:hover {
+  border-color: var(--aura-blue) !important;
+}
+
+[data-testid="stMetricLabel"] {
+  color: var(--aura-text-muted) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+}
+
+[data-testid="stMetricValue"] {
+  color: var(--aura-text) !important;
+  font-size: clamp(22px, 2vw, 28px) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+[data-testid="stMetricDelta"] {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+/* Dark inputs & selectboxes */
+div[data-baseweb="input"] > div,
+div[data-baseweb="select"] > div {
+  background-color: var(--aura-surface-low) !important;
+  border: 1px solid var(--aura-border) !important;
+  color: var(--aura-text) !important;
+  border-radius: 8px !important;
+}
+
+div[data-baseweb="input"] input,
+div[data-baseweb="select"] span {
+  color: var(--aura-text) !important;
+}
+
+/* Dark secondary buttons & electric-blue primary buttons */
+div.stButton > button {
+  background-color: var(--aura-surface-low) !important;
+  color: var(--aura-text) !important;
+  border: 1px solid var(--aura-border) !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+}
+
+div.stButton > button:hover {
+  border-color: var(--aura-blue) !important;
+  color: #FFFFFF !important;
+}
+
+div.stButton > button[kind="primary"] {
+  background-color: #2563EB !important;
+  border-color: #3B82F6 !important;
+  color: #FFFFFF !important;
+}
+
+div.stButton > button[kind="primary"]:hover {
+  background-color: #3B82F6 !important;
+}
+
+/* Dark bordered containers */
+[data-testid="stVerticalBlockBorderWrapper"] {
+  background-color: var(--aura-surface) !important;
+  border-color: var(--aura-border) !important;
+  border-radius: 12px !important;
+}
+
+.aura-card {
+  background-color: var(--aura-surface);
+  border: 1px solid var(--aura-border);
+  border-radius: 12px;
+  padding: 18px;
+  transition: border-color 150ms ease-out;
+}
+
+.aura-card:hover {
+  border-color: var(--aura-blue);
+}
+
+.aura-kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--aura-text-muted);
+}
+
+.aura-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.aura-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
