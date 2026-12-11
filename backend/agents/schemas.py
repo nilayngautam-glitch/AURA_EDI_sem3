@@ -13,6 +13,7 @@ class AnalysisStart(BaseModel):
     events: list[dict]
     tenant_settings: dict
     mcia_weights: dict | None = None
+    origin: Literal["manual", "event_driven"] = "manual"
 
 
 class RiskSignal(BaseModel):

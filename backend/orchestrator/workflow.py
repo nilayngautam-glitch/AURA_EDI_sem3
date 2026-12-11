@@ -6,6 +6,7 @@ import sqlite3
 import threading
 from contextvars import ContextVar
 from typing import Any
+from uuid import NAMESPACE_URL, uuid4, uuid5
 from typing_extensions import TypedDict
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
@@ -17,7 +18,7 @@ from sqlalchemy import select, func
 from backend.agents.detect import run_detect
 from backend.agents.diagnose import run_diagnose
 from backend.agents.predict import PredictAgent
-from backend.agents.strategy import run_strategy
+from backend.agents.strategy import latest_executions, run_strategy
 from backend.agents.execute import ExecuteAgent
 from backend.agents.schemas import AnalysisStart, ApprovalResume
 from backend.database.models import (AgentExecution, AnalysisRun, Recommendation, LLMUsage, AuditLog, Prediction)
@@ -37,6 +38,7 @@ class WorkflowState(TypedDict, total=False):
     features: dict[str, Any]
     events: list[dict]
     tenant_settings: dict
+    origin: str
     mcia_weights: dict | None
     detect: dict
     diagnose: dict
@@ -130,20 +132,31 @@ def _diagnose(state: WorkflowState):
 def _predict(state: WorkflowState):
     result = PredictAgent().run(state["customer_id"], state["features"])
     with _sessions()() as db:
-        db.add(Prediction(id=__import__("uuid").uuid4().__str__(),tenant_id=state["tenant_id"],
-            customer_pk=state["customer_pk"],customer_id_snapshot=state["customer_id"],
-            probability=result["churn_probability"],decision_threshold=result["decision_threshold"],
-            predicted_churn=result["predicted_churn"],risk_level=result["risk_level"],
-            model_version=result["model_version"]))
+        prediction_id = (str(uuid5(NAMESPACE_URL, f"aura:analysis-prediction:{state['analysis_run_id']}"))
+                         if state.get("origin") == "event_driven" else str(uuid4()))
+        if db.get(Prediction, prediction_id) is None:
+            db.add(Prediction(id=prediction_id, tenant_id=state["tenant_id"],
+                customer_pk=state["customer_pk"], customer_id_snapshot=state["customer_id"],
+                probability=result["churn_probability"], decision_threshold=result["decision_threshold"],
+                predicted_churn=result["predicted_churn"], risk_level=result["risk_level"],
+                model_version=result["model_version"]))
         db.commit()
     _log_agent(state, "Predict", "completed", {"model_version":result["model_version"],"input_feature_count":len(state["features"])}, result)
     return {"prediction": result, "status": "predict_completed"}
 
 
 def _strategy(state: WorkflowState):
+    settings = _llm_settings(state)
+    with _sessions()() as db:
+        run = db.get(AnalysisRun, state["analysis_run_id"])
+        previous = run.result or {}
+        if "strategy" in previous and "recommendation_ids" in previous:
+            return {"strategy": previous["strategy"], "recommendation_ids": previous["recommendation_ids"],
+                    "status": "pending_approval"}
+        history = latest_executions(db, state["tenant_id"], state["customer_pk"], settings)
     gateway = LLMGateway()
     candidates, usage = run_strategy(state["features"], state["diagnose"], state["prediction"],
-                                     state.get("mcia_weights"), _llm_settings(state), gateway)
+                                     state.get("mcia_weights"), settings, gateway, history)
     _record_llm(state, "Strategy", usage)
     recommendation_ids = []
     with _sessions()() as db:
@@ -156,18 +169,22 @@ def _strategy(state: WorkflowState):
                 row = Recommendation(id=__import__("uuid").uuid4().__str__(), tenant_id=state["tenant_id"],
                     customer_pk=state["customer_pk"], analysis_run_id=state["analysis_run_id"],
                     action_id=action["id"], action_name=action["name"], rationale=action["rationale"],
-                    mcia={k:action[k] for k in ("money","time","relation","feasibility","mcia_score","weights","estimated_cost","cost_currency")},
+                    mcia={k:action[k] for k in ("money","time","relation","feasibility","mcia_score","weights","estimated_cost","cost_currency","breakdown")},
                     eligibility=action["eligibility_reason"], status="pending_approval", idempotency_key=key,
                     created_by=state["user_id"])
                 db.add(row); db.flush()
             action["recommendation_id"] = row.id
             recommendation_ids.append(row.id)
         run.status = "pending_approval"
-        run.result = {"detect":state["detect"],"diagnose":state["diagnose"],"prediction":state["prediction"],
+        provenance = dict(run.result or {}) if state.get("origin") == "event_driven" else {}
+        run.result = {**provenance, "detect":state["detect"],"diagnose":state["diagnose"],"prediction":state["prediction"],
                       "strategy":candidates,"recommendation_ids":recommendation_ids}
-        db.add(AuditLog(id=__import__("uuid").uuid4().__str__(), tenant_id=state["tenant_id"], user_id=state["user_id"],
-                        action="recommendations.proposed", resource_type="analysis_run", resource_id=run.id,
-                        details={"recommendation_ids":recommendation_ids,"count":len(recommendation_ids)}))
+        audit_id = (str(uuid5(NAMESPACE_URL, f"aura:recommendations-proposed:{run.id}"))
+                    if state.get("origin") == "event_driven" else str(uuid4()))
+        if db.get(AuditLog, audit_id) is None:
+            db.add(AuditLog(id=audit_id, tenant_id=state["tenant_id"], user_id=state["user_id"],
+                            action="recommendations.proposed", resource_type="analysis_run", resource_id=run.id,
+                            details={"recommendation_ids":recommendation_ids,"count":len(recommendation_ids)}))
         db.commit()
     output = {"candidates":candidates,"recommendation_ids":recommendation_ids}
     _log_agent(state, "Strategy", "completed", {"diagnosis_items":len(state["diagnose"]["items"])}, output)
@@ -279,6 +296,25 @@ def start_analysis(payload: AnalysisStart, session_factory=None) -> dict:
     with _GRAPH_LOCK:
         try: return GRAPH.invoke(state, config)
         finally: _SESSION_FACTORY.reset(token)
+
+
+def dispatch_event_analysis(payload: AnalysisStart, session_factory) -> None:
+    """Start or recover dispatch only as far as the human approval interrupt."""
+    if payload.origin != "event_driven":
+        raise ValueError("Event dispatch requires event-driven origin")
+    config = {"configurable": {"thread_id": payload.analysis_run_id}, "recursion_limit": 12}
+    token = _SESSION_FACTORY.set(session_factory)
+    with _GRAPH_LOCK:
+        try:
+            snapshot = GRAPH.get_state(config)
+            if not snapshot.values:
+                GRAPH.invoke(payload.model_dump(), config)
+            elif snapshot.next and not any(task.interrupts for task in snapshot.tasks):
+                if not set(snapshot.next).issubset({"detect", "diagnose", "predict", "strategy", "approval_gate", "finish_empty"}):
+                    raise ValueError("Event dispatcher cannot resume post-approval work")
+                GRAPH.invoke(None, config)
+        finally:
+            _SESSION_FACTORY.reset(token)
 
 
 def resume_analysis(analysis_run_id: str, approval: ApprovalResume, session_factory=None) -> dict:

@@ -9,6 +9,7 @@ from io import BytesIO
 import asyncio
 import logging
 import time
+from typing import Literal
 from jose import JWTError, jwt
 from fastapi import WebSocket, WebSocketDisconnect
 from fastapi.responses import Response
@@ -19,8 +20,10 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from ml.inference.predict import ChurnPredictor, ROOT
 from backend.services.event_simulator import simulate_events
+from backend.services.event_visibility import broker_connectivity, customer_stream, iso_utc, pipeline_summary
 from backend.graph_engine.customer_graph import build_customer_graph
-from backend.mcia.optimizer import rank_actions
+from backend.mcia.optimizer import DEFAULT_WEIGHTS, LEGACY_WEIGHTS, rank_actions, resolve_weights
+from backend.agents.strategy import latest_executions
 from backend.database.models import (Tenant, User, Membership, Customer, DatasetVersion, Prediction as PredictionRecord,
                                      CustomerEvent, AnalysisRun, AgentExecution, Recommendation, Approval, ActionExecution,
                                      OutcomeFeedback, AuditLog)
@@ -149,10 +152,25 @@ class UserInviteRequest(BaseModel):
 
 
 class MCIAWeightsRequest(BaseModel):
-    money: float = Field(ge=0)
-    time: float = Field(ge=0)
-    relation: float = Field(ge=0)
-    feasibility: float = Field(ge=0)
+    model_config = ConfigDict(extra="forbid")
+    money: float = Field(ge=0, allow_inf_nan=False)
+    time: float = Field(ge=0, allow_inf_nan=False)
+    relation: float = Field(ge=0, allow_inf_nan=False)
+    feasibility: float = Field(ge=0, allow_inf_nan=False)
+
+
+class ReportMCIAWeightsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    retention_benefit: float = Field(ge=0, allow_inf_nan=False)
+    segment_fit: float = Field(ge=0, allow_inf_nan=False)
+    monetary_cost: float = Field(ge=0, allow_inf_nan=False)
+    turnaround_time: float = Field(ge=0, allow_inf_nan=False)
+
+
+class MCIAActionPolicyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    max_action_cost: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    cooldown_days: int = Field(default=0, ge=0, le=3650)
 
 
 class BatchAnalysisRequest(BaseModel):
@@ -294,26 +312,53 @@ def invite_user(payload: UserInviteRequest, context: AuthContext = Depends(requi
 
 @app.get("/api/settings")
 def tenant_settings(context: AuthContext = Depends(current_context)):
+    settings = context.tenant.settings_json or {}
+    stored = settings.get("mcia_weights")
+    mode, effective = resolve_weights(stored)
+    policy = settings.get("action_policy", {})
     return {"tenant": {"id": context.tenant.id, "name": context.tenant.name, "industry": context.tenant.industry},
-            "mcia_weights": context.tenant.settings_json.get("mcia_weights", {"money":0.25,"time":0.25,"relation":0.25,"feasibility":0.25}),
+            "mcia_weights": stored if mode == "legacy-v1" else LEGACY_WEIGHTS,
+            "mcia_mode": mode, "mcia_effective_weights": effective, "mcia_report_defaults": DEFAULT_WEIGHTS,
+            "mcia_action_policy": {"max_action_cost": policy.get("max_action_cost"), "cooldown_days": policy.get("cooldown_days", 0)},
             "active_prediction_threshold": (_predictor.threshold if _predictor else ChurnPredictor().threshold)}
 
 
 @app.put("/api/settings/mcia")
-def update_mcia_weights(payload: MCIAWeightsRequest, context: AuthContext = Depends(require_roles("OWNER", "ADMIN")),
+def update_mcia_weights(payload: MCIAWeightsRequest | ReportMCIAWeightsRequest, context: AuthContext = Depends(require_roles("OWNER", "ADMIN")),
                         db: Session = Depends(get_db)):
     weights = payload.model_dump()
-    if sum(weights.values()) <= 0: raise HTTPException(422, "At least one weight must be positive")
+    try:
+        mode, effective = resolve_weights(weights)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    weights = weights if mode == "legacy-v1" else effective
     tenant = db.get(Tenant, context.tenant.id)
     settings = dict(tenant.settings_json or {})
-    previous = settings.get("mcia_weights", {"money":0.25,"time":0.25,"relation":0.25,"feasibility":0.25})
+    previous = settings.get("mcia_weights")
     settings["mcia_weights"] = weights
     tenant.settings_json = settings
     db.add(AuditLog(id=str(uuid4()), tenant_id=tenant.id, user_id=context.user.id,
         action="tenant.mcia_weights.update", resource_type="tenant_settings", resource_id=tenant.id,
-        details={"previous":previous,"updated":weights}))
+        details={"previous":previous,"updated":weights,"mode":mode}))
     db.commit()
-    return {"mcia_weights": weights, "note": "Weights affect future candidate rankings; historical recommendations retain their recorded breakdown."}
+    return {"mcia_weights": weights, "mcia_mode": mode, "mcia_effective_weights": effective,
+            "note": "Weights affect future candidate rankings; historical recommendations retain their recorded breakdown."}
+
+
+@app.put("/api/settings/mcia/policy")
+def update_mcia_policy(payload: MCIAActionPolicyRequest, context: AuthContext = Depends(require_roles("OWNER", "ADMIN")),
+                       db: Session = Depends(get_db)):
+    tenant = db.get(Tenant, context.tenant.id)
+    settings = dict(tenant.settings_json or {})
+    previous = dict(settings.get("action_policy", {}))
+    changes = payload.model_dump(exclude_unset=True)
+    settings["action_policy"] = {**previous, **changes}
+    tenant.settings_json = settings
+    db.add(AuditLog(id=str(uuid4()), tenant_id=tenant.id, user_id=context.user.id,
+        action="tenant.mcia_policy.update", resource_type="tenant_settings", resource_id=tenant.id,
+        details={"previous": {key: previous.get(key) for key in changes}, "updated": changes}))
+    db.commit()
+    return {"mcia_action_policy": settings["action_policy"]}
 
 
 @app.get("/api/settings/llm")
@@ -358,41 +403,9 @@ def _customer_payload(record: Customer):
     return {"customer_id": record.customer_id, **record.features}
 
 
-def _derive_main_signal(features: dict) -> str:
-    if float(features.get("payment_failures_90d", 0) or 0) > 0:
-        return "Payment failures"
-    if float(features.get("unresolved_tickets", 0) or 0) > 0:
-        return "Unresolved tickets"
-    if float(features.get("support_tickets_30d", 0) or 0) >= 3:
-        return "Support escalations"
-    if float(features.get("usage_change_30d", 0) or 0) <= -15:
-        return "Usage decline"
-    if float(features.get("last_activity_days", 0) or 0) >= 14:
-        return "Reduced activity"
-    if float(features.get("login_frequency_30d", 100) or 0) <= 5:
-        return "Low engagement"
-    if float(features.get("service_downtime_hours", 0) or 0) >= 5:
-        return "Service downtime"
-    if float(features.get("satisfaction_score", 5) or 5) <= 2.5:
-        return "Low satisfaction"
-    return "Healthy baseline"
-
-
 @app.get("/api/health")
-def health(db: Session = Depends(get_db)):
-    db_connected = False
-    dialect = "unknown"
-    try:
-        db.execute(select(1))
-        db_connected = True
-        dialect = db.bind.dialect.name if db.bind else "unknown"
-    except Exception:
-        db_connected = False
-    return {
-        "status": "ok" if db_connected else "degraded",
-        "model_available": (ROOT / "ml/artifacts/best_model.pkl").exists(),
-        "database": {"dialect": dialect, "connected": db_connected},
-    }
+def health():
+    return {"status": "ok", "model_available": (ROOT / "ml/artifacts/best_model.pkl").exists()}
 
 
 @app.post("/api/datasets/demo", status_code=201)
@@ -524,7 +537,6 @@ def customers(limit: int = 100, offset: int = 0, search: str | None = None,
         item["churn_probability"] = prediction.probability if prediction else None
         item["risk_level"] = prediction.risk_level if prediction else "NOT_ANALYZED"
         item["prediction_timestamp"] = prediction.created_at.isoformat() if prediction else None
-        item["main_signal"] = _derive_main_signal(record.features)
         items.append(item)
     return {"total": total, "items": items, "limit": limit, "offset": offset,
             "sort_by": sort_by, "descending": descending}
@@ -555,58 +567,7 @@ def overview(context: AuthContext = Depends(current_context), db: Session = Depe
     recent_executions = db.scalar(select(func.count(ActionExecution.id)).where(
         ActionExecution.tenant_id==context.tenant.id,
         ActionExecution.executed_at>=datetime.now(timezone.utc)-__import__("datetime").timedelta(days=7))) or 0
-
-    customer_rows = db.execute(select(Customer.customer_id, Customer.segment, Customer.features).where(Customer.tenant_id == context.tenant.id)).all()
-    mrr_total = 0.0
-    revenue_at_risk = 0.0
-    seg_rev: dict[str, dict[str, float]] = {}
-    for cid, seg, feats in customer_rows:
-        mrr = float((feats or {}).get("monthly_charges", 0) or 0)
-        mrr_total += mrr
-        seg_name = seg or "Unspecified"
-        bucket = seg_rev.setdefault(seg_name, {"segment": seg_name, "mrr": 0.0, "revenue_at_risk": 0.0})
-        bucket["mrr"] += mrr
-        pred = latest.get(cid)
-        if pred and pred.risk_level in ("CRITICAL", "HIGH"):
-            revenue_at_risk += mrr
-            bucket["revenue_at_risk"] += mrr
-    revenue_exposure_pct = round((revenue_at_risk / mrr_total) * 100.0, 1) if mrr_total > 0 else None
-    analyzed_count = len(latest)
-    healthy_count = distribution.get("LOW", 0) + distribution.get("MEDIUM", 0)
-    retention_rate_pct = round((healthy_count / analyzed_count) * 100.0, 1) if analyzed_count > 0 else None
-
-    trend_by_day: dict[str, dict[str, int]] = {}
-    for pred in predictions:
-        day = pred.created_at.strftime("%Y-%m-%d")
-        row = trend_by_day.setdefault(day, {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0})
-        if pred.risk_level in row:
-            row[pred.risk_level] += 1
-    trend_series = [{"date": day, **counts} for day, counts in sorted(trend_by_day.items())]
-
-    latest_run = recent_analyses[0] if recent_analyses else None
-    agent_exec_map: dict[str, str] = {}
-    if latest_run is not None:
-        exec_rows = db.scalars(select(AgentExecution).where(AgentExecution.tenant_id == context.tenant.id, AgentExecution.analysis_run_id == latest_run.id)).all()
-        for ex in exec_rows:
-            agent_exec_map[ex.agent_name] = ex.status
-    agent_operations = []
-    for agent_name in ("Detect", "Diagnose", "Predict", "Strategy", "Execute"):
-        raw_st = agent_exec_map.get(agent_name)
-        if agent_name == "Execute" and pending > 0 and raw_st is None:
-            op_status = "Pending"
-        elif raw_st == "completed":
-            op_status = "Active"
-        elif raw_st == "failed":
-            op_status = "Error"
-        elif raw_st == "running":
-            op_status = "Processing"
-        else:
-            op_status = "Idle"
-        agent_operations.append({"name": agent_name, "status": op_status})
-
-    dialect = db.bind.dialect.name if db.bind else "sqlite"
-
-    return {"total_customers": int(total_customers), "analyzed_customers": analyzed_count,
+    return {"total_customers": int(total_customers), "analyzed_customers": len(latest),
             "prediction_risk_distribution": distribution, "pending_recommendations": pending,
             "approved_interventions":approved,"recommendation_status_distribution":dict(rec_statuses),
             "segment_distribution":[{"segment":segment or "Unspecified","customers":count} for segment,count in segments],
@@ -614,15 +575,12 @@ def overview(context: AuthContext = Depends(current_context), db: Session = Depe
                 "status":row.status,"created_at":row.created_at.isoformat()} for row in recent_analyses],
             "recent_simulated_executions_7d":recent_executions,
             "dataset_label_summary": label_summary,
-            "mrr_total": round(mrr_total, 2),
-            "revenue_at_risk": round(revenue_at_risk, 2),
-            "revenue_exposure_pct": revenue_exposure_pct,
-            "revenue_by_segment": sorted(seg_rev.values(), key=lambda x: x["mrr"], reverse=True),
-            "retention_rate_pct": retention_rate_pct,
-            "trend_series": trend_series,
-            "agent_operations": agent_operations,
-            "database": {"dialect": dialect, "connected": True},
             "source": "tenant-scoped stored records; dataset labels shown only when a dataset version is imported"}
+
+
+@app.get("/api/dashboard/events")
+def event_dashboard(context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
+    return {**pipeline_summary(db, context.tenant.id), "broker": broker_connectivity()}
 
 
 @app.get("/api/reports/models")
@@ -658,28 +616,54 @@ def customer(customer_id: str, context: AuthContext = Depends(current_context), 
 
 
 @app.get("/api/customers/{customer_id}/events")
-def customer_events(customer_id: str, seed: int = 42, context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
+def customer_events(customer_id: str, seed: int = 42, source: Literal["simulated", "kafka"] = "simulated",
+                    context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
     record = _customer_record(db, context.tenant.id, customer_id)
+    if source == "kafka":
+        return customer_stream(db, record)
     features = record.features
     events = simulate_events(customer_id, features, seed)
     return {"items": events, "count": len(events), "provenance": "simulated from aggregate features; original CSV contains no event timestamps"}
 
 
 @app.get("/api/customers/{customer_id}/graph")
-def customer_graph(customer_id: str, seed: int = 42, context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
+def customer_graph(customer_id: str, seed: int = 42, source: Literal["simulated", "kafka"] = "simulated",
+                   context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
     record = _customer_record(db, context.tenant.id, customer_id)
+    if source == "kafka":
+        stream = customer_stream(db, record, limit=30)
+        return build_customer_graph(customer_id, stream["items"], provenance=stream["provenance"])
     features = record.features
     events = simulate_events(customer_id, features, seed)
     return build_customer_graph(customer_id, events)
 
 
+@app.get("/api/customers/{customer_id}/predictions")
+def customer_predictions(customer_id: str, limit: int = 30, context: AuthContext = Depends(current_context),
+                         db: Session = Depends(get_db)):
+    if not 1 <= limit <= 100:
+        raise HTTPException(422, "Invalid prediction limit")
+    record = _customer_record(db, context.tenant.id, customer_id)
+    rows = db.scalars(select(PredictionRecord).where(
+        PredictionRecord.tenant_id == context.tenant.id, PredictionRecord.customer_pk == record.id,
+    ).order_by(PredictionRecord.created_at.desc(), PredictionRecord.id.desc()).limit(limit)).all()
+    return {"items": [{"churn_probability": row.probability, "decision_threshold": row.decision_threshold,
+                       "risk_level": row.risk_level, "model_version": row.model_version,
+                       "timestamp": iso_utc(row.created_at)} for row in rows]}
+
+
 @app.get("/api/actions")
 def actions(customer_id: str | None = None, context: AuthContext = Depends(current_context), db: Session = Depends(get_db)):
-    weights = context.tenant.settings_json.get("mcia_weights")
+    settings = context.tenant.settings_json or {}
+    weights = settings.get("mcia_weights")
     if customer_id:
         record = _customer_record(db, context.tenant.id, customer_id)
-        return rank_actions(record.features, weights)
-    return rank_actions({}, weights)
+        probability = db.scalar(select(PredictionRecord.probability).where(
+            PredictionRecord.tenant_id == context.tenant.id, PredictionRecord.customer_pk == record.id,
+        ).order_by(PredictionRecord.created_at.desc()).limit(1))
+        return rank_actions(record.features, weights, prediction={"churn_probability": probability},
+                            tenant_settings=settings, last_executions=latest_executions(db, context.tenant.id, record.id, settings))
+    return rank_actions({}, weights, tenant_settings=settings)
 
 
 def _start_workflow_for_customer(customer_id: str, context: AuthContext, db: Session):
@@ -728,11 +712,18 @@ def _start_workflow_for_customer(customer_id: str, context: AuthContext, db: Ses
 
 def _recommendation_payload(row: Recommendation, db: Session):
     customer = db.get(Customer,row.customer_pk)
-    prediction = db.scalar(select(PredictionRecord).where(PredictionRecord.tenant_id==row.tenant_id,
-        PredictionRecord.customer_pk==row.customer_pk).order_by(PredictionRecord.created_at.desc()).limit(1))
+    run = db.get(AnalysisRun, row.analysis_run_id) if row.analysis_run_id else None
+    run_result = (run.result or {}) if run is not None and run.tenant_id == row.tenant_id else {}
+    prediction = run_result.get("prediction") or {}
+    if not prediction:
+        latest = db.scalar(select(PredictionRecord).where(PredictionRecord.tenant_id==row.tenant_id,
+            PredictionRecord.customer_pk==row.customer_pk).order_by(PredictionRecord.created_at.desc()).limit(1))
+        if latest:
+            prediction = {"risk_level": latest.risk_level, "churn_probability": latest.probability}
     return {"id":row.id,"customer_id":customer.customer_id if customer else None,
-        "risk_level":prediction.risk_level if prediction else "NOT_ANALYZED",
-        "churn_probability":prediction.probability if prediction else None,
+        "risk_level":prediction.get("risk_level", "NOT_ANALYZED"),
+        "churn_probability":prediction.get("churn_probability"),
+        "analysis_origin":run_result.get("origin", "manual") if run is not None and run.tenant_id == row.tenant_id else None,
         "analysis_run_id":row.analysis_run_id,"action_id":row.action_id,"action_name":row.action_name,
         "rationale":row.rationale,"mcia":row.mcia,"eligibility":row.eligibility,"status":row.status,
         "created_at":row.created_at.isoformat()}
@@ -762,7 +753,14 @@ def get_analysis(run_id: str, context: AuthContext = Depends(current_context), d
     agents = db.scalars(select(AgentExecution).where(AgentExecution.tenant_id == context.tenant.id,
         AgentExecution.analysis_run_id == run.id).order_by(AgentExecution.started_at)).all()
     customer = db.get(Customer,run.customer_pk)
+    reviews = db.execute(select(Recommendation.action_name, Approval.decision, Approval.decided_at)
+                         .join(Approval, Approval.recommendation_id == Recommendation.id)
+                         .where(Recommendation.analysis_run_id == run.id, Recommendation.tenant_id == context.tenant.id,
+                                Approval.tenant_id == context.tenant.id)
+                         .order_by(Approval.decided_at)).all()
     return {"run_id":run.id,"customer_id":customer.customer_id if customer else None,"status":run.status,"result":run.result,
+        "origin":(run.result or {}).get("origin","manual"),
+        "reviews":[{"action":action,"decision":decision,"timestamp":iso_utc(decided)} for action,decision,decided in reviews],
         "error":run.error,"created_at":run.created_at.isoformat(),"completed_at":run.completed_at.isoformat() if run.completed_at else None,
         "agent_executions":[{"agent":a.agent_name,"status":a.status,"output":a.output_json,"error":a.error,
             "started_at":a.started_at.isoformat() if a.started_at else None,
@@ -770,14 +768,20 @@ def get_analysis(run_id: str, context: AuthContext = Depends(current_context), d
 
 
 @app.get("/api/analysis")
-def list_analyses(limit: int = 50, offset: int = 0, context: AuthContext = Depends(current_context),
+def list_analyses(limit: int = 50, offset: int = 0, customer_id: str | None = None,
+                  origin: Literal["manual", "event_driven"] | None = None, context: AuthContext = Depends(current_context),
                   db: Session = Depends(get_db)):
     if not 1 <= limit <= 200 or offset < 0: raise HTTPException(422,"Invalid pagination")
     query=select(AnalysisRun).where(AnalysisRun.tenant_id == context.tenant.id)
+    if customer_id is not None:
+        query = query.where(AnalysisRun.customer_pk == _customer_record(db, context.tenant.id, customer_id).id)
+    if origin:
+        query = query.where(func.coalesce(AnalysisRun.result["origin"].as_string(), "manual") == origin)
     total=db.scalar(select(func.count()).select_from(query.subquery())) or 0
     rows=db.scalars(query.order_by(AnalysisRun.created_at.desc()).offset(offset).limit(limit)).all()
     return {"total":total,"items":[{"run_id":row.id,"customer_id":db.get(Customer,row.customer_pk).customer_id,
-        "status":row.status,"created_at":row.created_at.isoformat(),"completed_at":row.completed_at.isoformat() if row.completed_at else None}
+        "status":row.status,"origin":(row.result or {}).get("origin","manual"),
+        "created_at":row.created_at.isoformat(),"completed_at":row.completed_at.isoformat() if row.completed_at else None}
         for row in rows]}
 
 
@@ -835,6 +839,9 @@ def _review_recommendation(recommendation_id: str, decision: str, note: str | No
     if row is None: raise HTTPException(404,"Recommendation not found")
     if row.status != "pending_approval": raise HTTPException(409,f"Recommendation status is {row.status}")
     if not row.analysis_run_id: raise HTTPException(409,"Recommendation is not attached to a resumable analysis")
+    run = db.get(AnalysisRun, row.analysis_run_id)
+    if run and (run.result or {}).get("dispatch_pending"):
+        raise HTTPException(409, "Analysis has not reached the human approval checkpoint yet")
     approval = Approval(id=str(uuid4()), tenant_id=context.tenant.id, recommendation_id=row.id,
         reviewer_id=context.user.id, decision=decision, reason=note)
     row.status = "approved" if decision == "approved" else "rejected"
